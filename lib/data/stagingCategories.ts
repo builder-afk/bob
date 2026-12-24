@@ -250,6 +250,6 @@ export const FURNITURE_PAGES: FurniturePage[] = [
   },
 ];
 
-export const isOnPage = (item: FurnitureItem, page: FurniturePage) => page.category === item.category || Boolean(page.ids?.includes(item.id));
+export const isOnPage = (item: Pick<FurnitureItem, "id" | "category">, page: FurniturePage) => page.category === item.category || Boolean(page.ids?.includes(item.id));
 
-export const pageForPiece = (item: FurnitureItem) => FURNITURE_PAGES.find((page) => isOnPage(item, page))!;
+export const pageForPiece = (item: Pick<FurnitureItem, "id" | "category">) => FURNITURE_PAGES.find((page) => isOnPage(item, page))!;

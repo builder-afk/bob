@@ -15,7 +15,7 @@ export default function SupplierProfilePage() {
   const params = useParams();
   const router = useRouter();
   const supplierId = params?.id as string;
-  const { addToCart } = useProcurementStore();
+  const addToCart = useProcurementStore((s) => s.addToCart);
 
   const supplier = useMemo(() => {
     return SUPPLIERS.find((s) => s.id === supplierId) || SUPPLIERS[0];

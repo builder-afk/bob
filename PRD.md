@@ -120,11 +120,11 @@ Annual billing gives about two months free. Add-on services include a premium 3D
 
 | Area | Requirement |
 | --- | --- |
-| **Performance** | Good Core Web Vitals scores. AVIF/WebP images, lazily loaded sections, 1-year immutable caching for static assets, gzip/Brotli compression |
+| **Performance** | Good Core Web Vitals scores. AVIF/WebP images, lazily loaded sections, listing pages built ahead of time, 1-year immutable caching for static assets, optional CDN, gzip compression |
 | **Security** | httpOnly JWT cookies with access and refresh tokens, bcrypt hashing, Zod input validation, API rate limiting, strict security headers (CSP, HSTS, X-Frame-Options DENY, nosniff, Permissions-Policy) |
 | **SEO** | Server rendering, dynamic `sitemap.ts` and `robots.ts`, canonical URLs, Open Graph and Twitter cards, JSON-LD, search-console verification |
 | **Resilience** | Runs without a database: auth falls back to an in-memory store |
-| **Scalability** | Stateless app behind Nginx least-connections load balancing, with a PM2 worker on every CPU core |
+| **Scalability** | Stateless app behind Nginx least-connections load balancing, with PM2 workers on every CPU core in two groups, and a capped database pool per worker |
 | **Accessibility** | Keyboard-reachable modals, sufficient contrast, reduced-motion friendly animation |
 
 ## 8. Technology stack

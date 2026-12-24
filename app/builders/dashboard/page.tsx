@@ -1,8 +1,9 @@
 "use client";
 
 import { useState } from "react";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   ArrowLeft,
   Users,
@@ -83,6 +84,7 @@ const statusStyles: Record<string, { bg: string; text: string; label: string }> 
 
 export default function BuilderDashboardPage() {
   const [searchQuery, setSearchQuery] = useState("");
+  const settledSearch = useDebouncedValue(searchQuery);
 
   return (
     <div className="min-h-screen bg-[#fafafa] font-body">
@@ -196,8 +198,8 @@ export default function BuilderDashboardPage() {
                     {leads
                       .filter(
                         (l) =>
-                          l.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-                          l.project.toLowerCase().includes(searchQuery.toLowerCase())
+                          l.name.toLowerCase().includes(settledSearch.toLowerCase()) ||
+                          l.project.toLowerCase().includes(settledSearch.toLowerCase())
                       )
                       .map((lead, i) => {
                         const status = statusStyles[lead.status];

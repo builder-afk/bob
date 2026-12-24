@@ -6,6 +6,7 @@ import { useMemo, useRef, useState, type ReactNode } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { BadgeCheck, Search, Star, X } from "lucide-react";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import { useBuilderStore, type Builder, type ProfessionalCategory } from "@/store/useBuilderStore";
 
 const PROFESSIONS: { label: string; category: ProfessionalCategory | "All" }[] = [
@@ -65,8 +66,9 @@ export default function ProfessionalsDirectory() {
   const dialogRef = useRef<HTMLDialogElement>(null);
 
   const cities = useMemo(() => [...new Set(people.map(city))].sort(), [people]);
+  const search = useDebouncedValue(filters.query);
   const results = useMemo(() => {
-    const words = filters.query.toLowerCase().split(/\s+/).filter(Boolean);
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
     const price = PRICES[filters.price];
     return people
       .filter((p) => {
@@ -81,7 +83,7 @@ export default function ProfessionalsDirectory() {
         );
       })
       .sort(SORTS[sort].compare);
-  }, [people, filters, sort]);
+  }, [people, filters.category, filters.place, filters.price, filters.minYears, search, sort]);
 
   const update = (change: Partial<typeof NO_FILTERS>) => setFilters((current) => ({ ...current, ...change }));
   const filtered = JSON.stringify(filters) !== JSON.stringify(NO_FILTERS);
@@ -176,7 +178,7 @@ export default function ProfessionalsDirectory() {
                     isCompared ? "outline-[#F26522]" : "outline-transparent"
                   }`}
                 >
-                  <Image src={person.coverImage} alt="" fill priority={i < 3} sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 112px" className="object-cover" />
+                  <Image src={person.coverImage} alt="" fill priority={i < 3} fetchPriority={i === 0 ? "high" : undefined} sizes="(min-width: 1024px) 400px, (min-width: 640px) 46vw, 112px" className="object-cover" />
                 </span>
                 <div className="min-w-0 flex-1 sm:mt-4">
                   <div className="flex items-baseline justify-between gap-3">

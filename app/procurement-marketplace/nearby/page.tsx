@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   MapPin, Store, Navigation, Phone, MessageSquare, Clock,
   Star, Search, 
@@ -11,22 +12,23 @@ import { SUPPLIERS, getSupplierTypeLabel } from "@/lib/procurement/data";
 import { useProcurementStore } from "@/store/useProcurementStore";
 
 export default function NearbyShopsPage() {
-  const { deliveryLocation } = useProcurementStore();
+  const deliveryLocation = useProcurementStore((s) => s.deliveryLocation);
   const [maxDistance, setMaxDistance] = useState<number>(10);
   const [shopCategory, setShopCategory] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const settledSearch = useDebouncedValue(searchQuery);
 
   // Filter local shops & building material dealers within radius
   const nearbyShops = useMemo(() => {
     return SUPPLIERS.filter((s) => {
       const dist = s.distance || 5;
       const isNearby = dist <= maxDistance;
-      const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.categories.some((c) => c.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesSearch = s.name.toLowerCase().includes(settledSearch.toLowerCase()) ||
+        s.categories.some((c) => c.toLowerCase().includes(settledSearch.toLowerCase()));
       const matchesCategory = shopCategory === "all" || s.categories.includes(shopCategory);
       return isNearby && matchesSearch && matchesCategory;
     }).sort((a, b) => (a.distance || 0) - (b.distance || 0));
-  }, [maxDistance, searchQuery, shopCategory]);
+  }, [maxDistance, settledSearch, shopCategory]);
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] pb-24">

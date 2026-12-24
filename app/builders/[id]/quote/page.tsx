@@ -10,6 +10,10 @@ const STARTS = ["Within 3 months", "In 3 to 6 months", "In 6 to 12 months", "Mor
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Built ahead of time, one page per professional. */
+export const generateStaticParams = () => useBuilderStore.getState().builders.map(({ id }) => ({ id }));
+export const dynamicParams = false; // Any other address is a 404
+
 const findBuilder = async (params: Props["params"]) => useBuilderStore.getState().getBuilderById((await params).id);
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {

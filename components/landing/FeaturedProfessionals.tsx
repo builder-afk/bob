@@ -3,7 +3,7 @@
 // Home page section: a swipeable row of featured professionals, each with one finished project.
 
 import { useMemo, useRef, useState } from "react";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import Link from "next/link";
 import { BadgeCheck, ChevronLeft, ChevronRight, Star } from "lucide-react";
 import { useBuilderStore } from "@/store/useBuilderStore";
@@ -65,10 +65,9 @@ export default function FeaturedProfessionals() {
           <li key={person.id} className="w-[82%] shrink-0 snap-start sm:w-[46%] lg:w-[calc((100%-3rem)/3)]">
             <Link href={`/builders/${person.id}`} className="group block rounded-2xl">
               <span className="relative block aspect-[3/2] overflow-hidden rounded-2xl bg-gray-200 outline outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-300 group-hover:outline-[#F26522]">
-                <Image
+                <NearImage
                   src={person.coverImage}
                   alt={`House from ${person.name}'s portfolio`}
-                  fill
                   sizes="(min-width: 1024px) 420px, (min-width: 640px) 46vw, 82vw"
                   className="object-cover"
                 />

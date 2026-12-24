@@ -67,7 +67,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setIsLoading(true);
       const currentUser = await getCurrentUser();
       setUser(currentUser);
-      setupRefreshTimer();
+      if (currentUser) setupRefreshTimer();
     } catch {
       // User is not logged in / no valid token
       setUser(null);

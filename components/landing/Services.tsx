@@ -1,9 +1,9 @@
 "use client";
 
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { useState, useRef, useEffect } from "react";
 import Link from "next/link";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import {
   ArrowRight,
   Star,
@@ -149,7 +149,8 @@ function TabButton({
       {/* Active indicator bar */}
       {isActive && (
         <motion.div
-          layoutId="activeTabIndicator"
+          initial={{ opacity: 0 }}
+          animate={{ opacity: 1 }}
           className="absolute left-0 top-2 bottom-2 w-[3px] rounded-full"
           style={{ background: service.color }}
           transition={{ type: "spring", stiffness: 400, damping: 30 }}
@@ -207,10 +208,9 @@ function ShowcasePanel({ service }: { service: (typeof services)[0] }) {
           className="relative aspect-[4/3] rounded-[20px] overflow-hidden border"
           style={{ borderColor: service.borderAccent }}
         >
-          <Image
+          <NearImage
             src={service.image}
             alt={service.title}
-            fill
             sizes="(max-width: 1024px) 100vw, 50vw"
             className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
           />
@@ -219,13 +219,11 @@ function ShowcasePanel({ service }: { service: (typeof services)[0] }) {
 
           {/* Play button overlay */}
           <div className="absolute inset-0 flex items-center justify-center">
-            <motion.div
-              whileHover={{ scale: 1.1 }}
-              whileTap={{ scale: 0.95 }}
-              className="w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center cursor-pointer border border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
+            <div
+              className="hover:scale-110 active:scale-95 w-16 h-16 rounded-full bg-white/20 backdrop-blur-md flex items-center justify-center cursor-pointer border border-white/30 opacity-0 group-hover:opacity-100 transition-opacity duration-300"
             >
               <Play className="w-6 h-6 text-white ml-1" />
-            </motion.div>
+            </div>
           </div>
 
           {/* Number badge */}
@@ -423,10 +421,9 @@ function MobileServiceCard({
           >
             {/* Image */}
             <div className="relative w-full aspect-[16/9] mx-5 mb-4 rounded-xl overflow-hidden" style={{ width: "calc(100% - 40px)" }}>
-              <Image
+              <NearImage
                 src={service.image}
                 alt={service.title}
-                fill
                 sizes="100vw"
                 className="object-cover"
               />

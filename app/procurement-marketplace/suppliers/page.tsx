@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import Link from "next/link";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   Search, Star, MapPin, CheckCircle2,
   Building2} from "lucide-react";
@@ -11,19 +12,20 @@ import { SUPPLIERS, getSupplierTypeLabel } from "@/lib/procurement/data";
 export default function SuppliersPage() {
   const [selectedType, setSelectedType] = useState<string>("all");
   const [searchQuery, setSearchQuery] = useState("");
+  const settledSearch = useDebouncedValue(searchQuery);
   const [verifiedOnly, setVerifiedOnly] = useState(false);
 
   const filteredSuppliers = useMemo(() => {
     return SUPPLIERS.filter((s) => {
       const matchesType = selectedType === "all" || s.type === selectedType;
       const city = s.location?.city || s.city || "";
-      const matchesSearch = s.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        city.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        s.categories.some((c) => c.toLowerCase().includes(searchQuery.toLowerCase()));
+      const matchesSearch = s.name.toLowerCase().includes(settledSearch.toLowerCase()) ||
+        city.toLowerCase().includes(settledSearch.toLowerCase()) ||
+        s.categories.some((c) => c.toLowerCase().includes(settledSearch.toLowerCase()));
       const matchesVerified = !verifiedOnly || s.verified;
       return matchesType && matchesSearch && matchesVerified;
     });
-  }, [selectedType, searchQuery, verifiedOnly]);
+  }, [selectedType, settledSearch, verifiedOnly]);
 
   return (
     <div className="min-h-screen bg-[#F8F9FA] pb-24">

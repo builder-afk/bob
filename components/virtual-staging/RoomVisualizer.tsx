@@ -1,6 +1,7 @@
 "use client";
 
 import { useRef, useState } from "react";
+import dynamic from "next/dynamic";
 import { Maximize2, RotateCcw, Sparkles, Upload } from "lucide-react";
 import {
   AS_PHOTOGRAPHED,
@@ -9,14 +10,18 @@ import {
   sampleVariation,
   type RoomId,
 } from "@/lib/data/roomVisualizerData";
-import { piecesForLook, spotsForLook } from "@/lib/data/visualizerShop";
 import CartBar from "./CartBar";
-import FullView from "./room-visualizer/FullView";
 import OptionPicker from "./room-visualizer/OptionPicker";
 import RoomPicker from "./room-visualizer/RoomPicker";
 import RoomViewport, { type ViewMode } from "./room-visualizer/RoomViewport";
 import ViewModes from "./room-visualizer/ViewModes";
 import { pairKey, PHOTO_ACCEPT, useUploadedRoom } from "./room-visualizer/useUploadedRoom";
+
+// Loads when it is opened, along with the furniture shop's catalogue.
+const FullView = dynamic(() => import("./room-visualizer/FullView"), {
+  ssr: false,
+  loading: () => <div role="status" aria-label="Opening the full view" className="fixed inset-0 z-50 bg-[#1E2320]" />,
+});
 
 const WORKING = {
   segmenting: "Finding the floor and furniture in your photo…",
@@ -103,10 +108,6 @@ export default function RoomVisualizer() {
   const activeFurnitureSummary = isMultiFurniture
     ? activeMultiFurniture.map((option) => option.name).join(", ") || "Empty"
     : (furniture?.name ?? "Empty");
-
-  // The icons sit on the furniture that can be seen, so there are none while comparing.
-  const shownFurnitureId = mode === "before" ? AS_PHOTOGRAPHED : effectiveFurnitureId;
-  const spots = ownRoom ? [] : spotsForLook(roomId, shownFurnitureId);
 
   const viewport = (
     <RoomViewport
@@ -259,8 +260,10 @@ export default function RoomVisualizer() {
         <FullView
           title={sample.name}
           look={`${floor.name}, ${activeFurnitureSummary}`}
-          spots={mode === "compare" ? [] : spots}
-          pieces={spots.length > 0 ? [] : piecesForLook(roomId, effectiveFurnitureId)}
+          roomId={roomId}
+          furnitureId={effectiveFurnitureId}
+          mode={mode}
+          ownRoom={ownRoom !== null}
           ratio={width / height}
           controls={<ViewModes mode={mode} onChange={setMode} />}
           onClose={() => setFullView(false)}

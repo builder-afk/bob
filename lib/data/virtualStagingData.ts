@@ -36,6 +36,20 @@ export interface FurnitureItem {
   tags: string[];
 }
 
+/** What a list or the cart needs to know about a piece. Pages send visitors this, not every detail of every piece. */
+export type Piece = Pick<FurnitureItem, "id" | "name" | "price" | "image" | "category"> & { defaultMaterial: Finish };
+
+export type Finish = Pick<MaterialVariant, "id" | "name">;
+
+export const toPiece = ({ id, name, price, image, category, defaultMaterial }: FurnitureItem): Piece => ({
+  id,
+  name,
+  price,
+  image,
+  category,
+  defaultMaterial: { id: defaultMaterial.id, name: defaultMaterial.name },
+});
+
 export interface StagingRoomScene {
   id: string;
   name: string;

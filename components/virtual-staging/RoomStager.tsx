@@ -10,7 +10,7 @@ import FurniturePhoto from "@/components/virtual-staging/FurniturePhoto";
 import RoomViewport from "@/components/virtual-staging/room-visualizer/RoomViewport";
 import Tabs from "@/components/virtual-staging/Tabs";
 import { ROOM_PAGES } from "@/lib/data/stagingCategories";
-import { VIRTUAL_STAGING_ROOMS, type StagingStyle } from "@/lib/data/virtualStagingData";
+import type { Piece, StagingRoomScene, StagingStyle } from "@/lib/data/virtualStagingData";
 
 const STYLE_NAMES: Record<StagingStyle, string> = {
   modern: "Modern",
@@ -25,12 +25,17 @@ const STYLE_NAMES: Record<StagingStyle, string> = {
 
 const webp = (src: string) => src.replace(/\.jpg$/, ".webp");
 
+export type StagedRoom = Pick<StagingRoomScene, "id" | "category" | "beforeImage"> & {
+  styleVariations: Pick<StagingRoomScene["styleVariations"][number], "style" | "image">[];
+  pieces: Piece[];
+};
+
 /** With `only`, stays on that room, and the tabs lead to the other rooms' pages. */
-export default function RoomStager({ only }: { only?: string }) {
+export default function RoomStager({ rooms, only }: { rooms: StagedRoom[]; only?: string }) {
   const [picked, setPicked] = useState<string>(ROOM_PAGES[0].slug);
   const [style, setStyle] = useState<StagingStyle>("modern");
   const slug = only ?? picked;
-  const room = VIRTUAL_STAGING_ROOMS.find((option) => option.category === slug) ?? VIRTUAL_STAGING_ROOMS[0];
+  const room = rooms.find((option) => option.category === slug) ?? rooms[0];
   const look = room.styleVariations.find((option) => option.style === style) ?? room.styleVariations[0];
   const roomName = ROOM_PAGES.find((page) => page.slug === slug)?.label;
 
@@ -77,7 +82,7 @@ export default function RoomStager({ only }: { only?: string }) {
           <h2 className="font-heading text-[27px] italic leading-tight text-gray-900">Pieces that suit it</h2>
           <p className="mt-1.5 text-[14px] text-gray-600">From our catalogue, not the exact ones pictured.</p>
           <ul className="mt-5 border-t border-gray-200">
-            {room.furnitureItems.map((item) => (
+            {room.pieces.map((item) => (
               <li key={item.id} className="relative flex items-center gap-4 border-b border-gray-200 py-3">
                 <FurniturePhoto item={item} sizes="64px" className="w-16 shrink-0 rounded-xl" />
                 <div className="min-w-0 flex-1">

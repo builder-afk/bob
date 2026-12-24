@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence, Variants } from "framer-motion";
+import { motion, AnimatePresence, type Variants } from "@/lib/motion";
 import Link from "next/link";
 import Navbar from "@/components/landing/Navbar";
 import MultiAngleStaging from "@/components/landing/MultiAngleStaging";

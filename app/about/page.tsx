@@ -1,5 +1,6 @@
 "use client";
-import { motion, useInView } from "framer-motion";
+import { motion } from "@/lib/motion";
+import { useInView } from "@/lib/hooks/useInView";
 import { useRef } from "react";
 import Link from "next/link";
 import Navbar from "@/components/landing/Navbar";

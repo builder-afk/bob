@@ -3,20 +3,13 @@
 // Home page section: six listing photos beside the vertical reel they become.
 // The reel pans across each photo in turn; picking a photo jumps to it.
 
-import { useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import Link from "next/link";
-import {
-  motion,
-  useAnimationFrame,
-  useInView,
-  useMotionValue,
-  useMotionValueEvent,
-  useReducedMotion,
-  useTransform,
-  type MotionValue,
-} from "framer-motion";
 import { ArrowRight, Pause, Play } from "lucide-react";
+import NearImage from "@/components/ui/NearImage";
+import { useInView } from "@/lib/hooks/useInView";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 
 interface Shot {
   room: string;
@@ -42,49 +35,56 @@ const DETAILS = [
   { label: "Made for", value: "Instagram, YouTube Shorts, WhatsApp" },
 ];
 
-/** One photo in the reel. It pans while active, then stays put underneath until the next one has faded in. */
-function ReelShot({ shot, active, progress }: { shot: Shot; active: boolean; progress: MotionValue<number> }) {
-  const [from, to] = shot.pan;
-  const shift = useMotionValue(from);
-  const x = useTransform(shift, (value) => `-${value}%`);
-  useMotionValueEvent(progress, "change", (value) => {
-    if (active) shift.set(from + (to - from) * value);
-  });
-
-  return (
-    <div
-      aria-hidden={!active}
-      className={`absolute inset-0 transition-opacity ${active ? "z-10 opacity-100 duration-500" : "opacity-0 delay-500 duration-0"}`}
-    >
-      <motion.div className="absolute inset-y-0 left-0 aspect-[3/2]" style={{ x }}>
-        <Image src={shot.src} alt={`${shot.room} in the reel`} fill sizes="800px" className="object-cover" />
-      </motion.div>
-    </div>
-  );
-}
-
 export default function PropertyShowcase() {
   const stageRef = useRef<HTMLDivElement>(null);
   const inView = useInView(stageRef, { amount: 0.3 });
+  const near = useInView(stageRef, { once: true, margin: "400px 0px" });
   const reduceMotion = useReducedMotion();
   const [current, setCurrent] = useState(0);
   // null until the visitor presses play or pause; then their choice wins.
   const [choice, setChoice] = useState<boolean | null>(null);
   const playing = choice ?? !reduceMotion;
-  const progress = useMotionValue(0);
+  // Photos download when their turn is near, not all six at once.
+  const [loaded, setLoaded] = useState<number[]>([0, 1]);
+  const progress = useRef(0);
+  const panRefs = useRef<(HTMLDivElement | null)[]>([]);
+  const barRef = useRef<HTMLSpanElement>(null);
 
-  const show = (index: number) => {
-    progress.set(0);
-    setCurrent(index);
-  };
+  const load = useCallback((...indexes: number[]) => {
+    setLoaded((current) => (indexes.every((i) => current.includes(i)) ? current : [...new Set([...current, ...indexes])]));
+  }, []);
 
-  useAnimationFrame((_, delta) => {
+  /** Moves the reel to a point in one photo. Written straight to the page, since it runs on every frame. */
+  const paint = useCallback((index: number, value: number) => {
+    progress.current = value;
+    const [from, to] = SHOTS[index].pan;
+    const photo = panRefs.current[index];
+    if (photo) photo.style.transform = `translateX(-${from + (to - from) * value}%)`;
+    if (barRef.current) barRef.current.style.transform = `scaleX(${value})`;
+  }, []);
+
+  const show = useCallback(
+    (index: number) => {
+      paint(index, 0);
+      setCurrent(index);
+      load(index, (index + 1) % SHOTS.length);
+    },
+    [paint, load],
+  );
+
+  useEffect(() => {
     if (!playing || !inView) return;
-    // A tab that was in the background reports one huge delta.
-    const next = progress.get() + Math.min(delta, 100) / SHOT_MS;
-    if (next < 1) progress.set(next);
-    else show((current + 1) % SHOTS.length);
-  });
+    let last: number | null = null;
+    let frame = requestAnimationFrame(function tick(now) {
+      // A tab that was in the background reports one huge step.
+      const next = progress.current + Math.min(now - (last ?? now), 100) / SHOT_MS;
+      last = now;
+      if (next >= 1) return show((current + 1) % SHOTS.length);
+      paint(current, next);
+      frame = requestAnimationFrame(tick);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [playing, inView, current, paint, show]);
 
   return (
     <section aria-labelledby="property-showcase-heading" className="relative py-20 sm:py-24">
@@ -145,13 +145,15 @@ export default function PropertyShowcase() {
                   <button
                     type="button"
                     onClick={() => show(index)}
+                    onPointerEnter={() => load(index)}
+                    onFocus={() => load(index)}
                     aria-label={`Show the ${shot.room.toLowerCase()} in the reel`}
                     aria-current={active || undefined}
                     className={`relative block h-full w-full overflow-hidden rounded-lg outline outline-2 outline-offset-2 transition duration-300 focus-visible:outline-gray-900 sm:rounded-xl ${
                       active ? "outline-[#F26522]" : "opacity-70 outline-transparent hover:opacity-100"
                     }`}
                   >
-                    <Image src={shot.src} alt="" fill sizes="(min-width: 640px) 260px, 100px" className="object-cover" />
+                    <NearImage src={shot.src} alt="" sizes="(min-width: 640px) 260px, 100px" className="object-cover" />
                   </button>
                 </li>
               );
@@ -161,7 +163,24 @@ export default function PropertyShowcase() {
           <div className="relative aspect-[9/16] h-[480px] shrink-0 rounded-[2.4rem] border border-gray-900/25 bg-white p-2 shadow-[0_30px_60px_-35px_rgba(60,40,20,0.45)] sm:h-full">
             <div className="relative h-full w-full overflow-hidden rounded-[1.9rem] bg-gray-900">
               {SHOTS.map((shot, index) => (
-                <ReelShot key={shot.src} shot={shot} active={index === current} progress={progress} />
+                // It pans while active, then stays put underneath until the next one has faded in.
+                <div
+                  key={shot.src}
+                  aria-hidden={index !== current}
+                  className={`absolute inset-0 transition-opacity ${index === current ? "z-10 opacity-100 duration-500" : "opacity-0 delay-500 duration-0"}`}
+                >
+                  <div
+                    ref={(element) => {
+                      panRefs.current[index] = element;
+                    }}
+                    className="absolute inset-y-0 left-0 aspect-[3/2]"
+                    style={{ transform: `translateX(-${shot.pan[0]}%)` }}
+                  >
+                    {near && loaded.includes(index) && (
+                      <Image src={shot.src} alt={`${shot.room} in the reel`} fill loading="eager" fetchPriority="low" sizes="(min-width: 640px) 800px, 700px" className="object-cover" />
+                    )}
+                  </div>
+                </div>
               ))}
               <div className="absolute inset-0 z-20 bg-[linear-gradient(rgb(0_0_0/0.35),transparent_16%,transparent_68%,rgb(0_0_0/0.6))]" />
 
@@ -169,7 +188,7 @@ export default function PropertyShowcase() {
                 {SHOTS.map((shot, index) => (
                   <span key={shot.src} className="h-[3px] flex-1 overflow-hidden rounded-full bg-white/40">
                     {index < current && <span className="block h-full bg-white" />}
-                    {index === current && <motion.span className="block h-full origin-left bg-white" style={{ scaleX: progress }} />}
+                    {index === current && <span ref={barRef} className="block h-full origin-left scale-x-0 bg-white" />}
                   </span>
                 ))}
               </div>

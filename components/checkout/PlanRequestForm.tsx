@@ -4,7 +4,7 @@
 // the request is saved with the other enquiries and the team follows up.
 
 import { useMemo, useState } from "react";
-import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { ArrowRight, Check, Minus, Plus } from "lucide-react";
 import InquiryError from "@/components/ui/InquiryError";
 import { submitInquiry } from "@/lib/api/inquiry";
@@ -104,12 +104,11 @@ export default function PlanRequestForm({ initialPlanId, initialIsAnnual, initia
             Thank you, {saved.name}. We&apos;ll contact you about {`the ${pricing.plan.name} plan`} to confirm the details and price. You haven&apos;t been charged.
           </p>
           <p className="mt-6 text-[15px] font-semibold text-gray-900">Reference: {saved.refNumber}</p>
-          <Link
-            href="/"
+          <HomeLink
             className="mt-8 inline-flex items-center gap-2.5 rounded-xl bg-[#1E2320] px-6 py-3.5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-black"
           >
             Back to Home <ArrowRight className="h-4 w-4" />
-          </Link>
+          </HomeLink>
         </div>
       </div>
     );

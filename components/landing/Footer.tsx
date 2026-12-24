@@ -1,7 +1,8 @@
-// Site footer, on every page through app/layout.tsx: a closing call to action,
+// Site footer, on every page but the full-screen ones, through app/layout.tsx: a closing call to action,
 // one link per destination, and the legal notices.
 
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { ArrowRight, MessageCircle } from "lucide-react";
 import { CONTACT, WHATSAPP } from "@/lib/constants";
 
@@ -76,7 +77,7 @@ export default function Footer() {
               Cost estimates, virtual staging, 3D tours and materials, all in one place.
             </p>
             <div className="mt-6 flex flex-wrap justify-center gap-3 lg:justify-start">
-              <Link
+              <Link prefetch={false}
                 href="/scope-request"
                 className="inline-flex items-center gap-2.5 rounded-xl bg-[#1E2320] px-6 py-3.5 text-[14px] font-semibold text-white shadow-sm transition-colors hover:bg-black"
               >
@@ -97,9 +98,9 @@ export default function Footer() {
         {/* ── Contact details and links ── */}
         <div className="grid gap-12 border-t border-gray-200 py-14 lg:grid-cols-[minmax(0,3fr)_minmax(0,7fr)] lg:gap-14">
           <div>
-            <Link href="/" className="font-heading text-[27px] italic leading-none text-gray-900">
+            <HomeLink className="font-heading text-[27px] italic leading-none text-gray-900">
               {CONTACT.name}
-            </Link>
+            </HomeLink>
             <address className="mt-5 space-y-2 text-[14px] not-italic leading-relaxed">
               <a href={`mailto:${CONTACT.email}`} className={`block break-all ${linkClass}`}>
                 {CONTACT.email}
@@ -118,7 +119,7 @@ export default function Footer() {
                 <ul className="mt-3">
                   {column.links.map((link) => (
                     <li key={link.href}>
-                      <Link href={link.href} className={`block py-1.5 text-[14px] ${linkClass}`}>
+                      <Link prefetch={false} href={link.href} className={`block py-1.5 text-[14px] ${linkClass}`}>
                         {link.label}
                       </Link>
                     </li>
@@ -144,7 +145,7 @@ export default function Footer() {
             <ul className="flex flex-wrap gap-x-6">
               {LEGAL.map((link) => (
                 <li key={link.href}>
-                  <Link href={link.href} className={`block py-1 ${linkClass}`}>
+                  <Link prefetch={false} href={link.href} className={`block py-1 ${linkClass}`}>
                     {link.label}
                   </Link>
                 </li>

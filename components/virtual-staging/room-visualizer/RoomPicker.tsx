@@ -29,6 +29,7 @@ export default function RoomPicker({ title, rooms, selectedId, disabled, onSelec
             >
               <Image
                 src={room.photo}
+                fetchPriority="low"
                 alt=""
                 width={room.width}
                 height={room.height}

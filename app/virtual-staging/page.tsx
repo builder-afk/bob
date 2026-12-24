@@ -4,6 +4,7 @@ import Navbar from "@/components/landing/Navbar";
 import CartBar from "@/components/virtual-staging/CartBar";
 import FurnitureCatalog from "@/components/virtual-staging/FurnitureCatalog";
 import RoomStager from "@/components/virtual-staging/RoomStager";
+import { PIECE_COUNTS, STAGED_ROOMS, piecesOfKind } from "@/lib/data/stagingLists";
 
 export default function VirtualStagingPage() {
   return (
@@ -35,11 +36,11 @@ export default function VirtualStagingPage() {
               </Link>
             </div>
           </div>
-          <RoomStager />
+          <RoomStager rooms={STAGED_ROOMS} />
         </div>
         {/* The shop uses the full width of the screen. */}
         <div className="px-6 md:px-8">
-          <FurnitureCatalog />
+          <FurnitureCatalog pieces={piecesOfKind()} counts={PIECE_COUNTS} />
         </div>
       </main>
       <CartBar />

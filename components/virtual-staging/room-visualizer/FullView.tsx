@@ -4,26 +4,26 @@
 // Where there is no furniture to put them on, one button opens a list of pieces instead.
 
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import dynamic from "next/dynamic";
 import Link from "next/link";
 import { ShoppingBag, X } from "lucide-react";
+import FurnitureCart from "@/components/virtual-staging/LazyFurnitureCart";
 import ShopSpots from "./ShopSpots";
 import AddButton from "@/components/virtual-staging/AddButton";
 import FurniturePhoto from "@/components/virtual-staging/FurniturePhoto";
-import type { FurnitureItem } from "@/lib/data/virtualStagingData";
-import type { ShopSpot } from "@/lib/data/visualizerShop";
+import type { ViewMode } from "./RoomViewport";
+import { AS_PHOTOGRAPHED, type RoomId } from "@/lib/data/roomVisualizerData";
+import { piecesForLook, spotsForLook } from "@/lib/data/visualizerShop";
 import { cartCount, useStagingCart } from "@/store/useStagingCartStore";
-
-const FurnitureCart = dynamic(() => import("@/components/virtual-staging/FurnitureCart"), { ssr: false });
 
 interface FullViewProps {
   title: string;
   /** The floor and furniture on show. */
   look: string;
-  /** Shop icons to put on the picture. */
-  spots: ShopSpot[];
-  /** Pieces for the list, in looks that cannot have icons. */
-  pieces: FurnitureItem[];
+  roomId: RoomId;
+  furnitureId: string;
+  mode: ViewMode;
+  /** The visitor's own photo, where the furniture could be anywhere. */
+  ownRoom: boolean;
   /** Width divided by height of the picture. */
   ratio: number;
   /** The Before, After and Compare buttons. */
@@ -33,11 +33,16 @@ interface FullViewProps {
   onClose: () => void;
 }
 
-export default function FullView({ title, look, spots, pieces, ratio, controls, children, onClose }: FullViewProps) {
+export default function FullView({ title, look, roomId, furnitureId, mode, ownRoom, ratio, controls, children, onClose }: FullViewProps) {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const [listOpen, setListOpen] = useState(false);
   const [cartOpen, setCartOpen] = useState(false);
   const cart = useStagingCart();
+  // The icons sit on the furniture that can be seen, so there are none while comparing.
+  const lookSpots = ownRoom ? [] : spotsForLook(roomId, mode === "before" ? AS_PHOTOGRAPHED : furnitureId);
+  const spots = mode === "compare" ? [] : lookSpots;
+  // Looks that cannot have icons have a list instead.
+  const pieces = lookSpots.length > 0 ? [] : piecesForLook(roomId, furnitureId);
   const shopping = listOpen && pieces.length > 0;
   const inCart = cartCount(cart.items);
 

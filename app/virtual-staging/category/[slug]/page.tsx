@@ -7,6 +7,7 @@ import CartBar from "@/components/virtual-staging/CartBar";
 import FurnitureCatalog from "@/components/virtual-staging/FurnitureCatalog";
 import RoomStager from "@/components/virtual-staging/RoomStager";
 import { FURNITURE_PAGES, ROOM_PAGES } from "@/lib/data/stagingCategories";
+import { PIECE_COUNTS, STAGED_ROOMS, piecesOfKind } from "@/lib/data/stagingLists";
 
 type Props = { params: Promise<{ slug: string }> };
 
@@ -44,7 +45,7 @@ export default async function StagingCategoryPage({ params }: Props) {
 
         {isRoom ? (
           <>
-            <RoomStager key={slug} only={slug} />
+            <RoomStager key={slug} rooms={STAGED_ROOMS.filter((room) => room.category === slug)} only={slug} />
             <div className="mt-16 flex flex-wrap items-center gap-x-6 gap-y-3">
               <Link
                 href="/contact?subject=virtual-staging"
@@ -61,7 +62,7 @@ export default async function StagingCategoryPage({ params }: Props) {
             </div>
           </>
         ) : (
-          <FurnitureCatalog key={slug} only={slug} />
+          <FurnitureCatalog key={slug} pieces={piecesOfKind(slug)} counts={PIECE_COUNTS} only={slug} />
         )}
       </main>
       <CartBar />

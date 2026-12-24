@@ -88,7 +88,7 @@ export default function OptionPicker({
             >
               <span className="relative block h-16 w-full shrink-0 overflow-hidden rounded-xl lg:h-14 lg:w-20">
                 {/* eslint-disable-next-line @next/next/no-img-element -- already small WebP files */}
-                <img src={option.image} alt="" className="h-full w-full object-cover" />
+                <img src={option.image} alt="" loading="lazy" decoding="async" className="h-full w-full object-cover" />
                 {selected && (
                   <span className="absolute right-1.5 top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-[#F26522] text-white">
                     <Check className="h-3.5 w-3.5" strokeWidth={3} />

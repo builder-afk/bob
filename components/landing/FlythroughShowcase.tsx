@@ -4,9 +4,10 @@
 // Visitors pick a home, then jump between rooms.
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import Link from "next/link";
-import { useInView, useReducedMotion } from "framer-motion";
+import { useInView } from "@/lib/hooks/useInView";
+import { useReducedMotion } from "@/lib/hooks/useReducedMotion";
 import { ArrowRight, Film, Maximize, Pause, Play, Volume2, VolumeX } from "lucide-react";
 
 interface Flythrough {
@@ -62,7 +63,7 @@ const still = (tour: Flythrough, room: number) => `/videos/stills/${tour.file}-$
 export default function FlythroughShowcase() {
   const videoRef = useRef<HTMLVideoElement>(null);
   const stageRef = useRef<HTMLDivElement>(null);
-  const near = useInView(stageRef, { once: true, margin: "600px 0px" });
+  const near = useInView(stageRef, { once: true, margin: "400px 0px" });
   const inView = useInView(stageRef, { amount: 0.35 });
   const reduceMotion = useReducedMotion();
   const [tour, setTour] = useState(FLYTHROUGHS[0]);
@@ -203,7 +204,7 @@ export default function FlythroughShowcase() {
                     active ? "outline-[#F26522]" : "opacity-70 outline-transparent group-hover:opacity-100"
                   }`}
                 >
-                  <Image src={still(tour, index)} alt="" fill sizes="(min-width: 640px) 170px, 80px" className="object-cover" />
+                  <NearImage src={still(tour, index)} alt="" sizes="(min-width: 640px) 170px, 80px" className="object-cover" />
                 </span>
                 <span className={`mt-2.5 block text-[12px] font-semibold leading-tight sm:text-[14px] ${active ? "text-gray-900" : "text-gray-600"}`}>
                   {name}

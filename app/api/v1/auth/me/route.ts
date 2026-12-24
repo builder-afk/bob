@@ -13,10 +13,8 @@ export async function GET(req: Request) {
     const { accessToken, refreshToken } = getTokensFromRequest(req);
 
     if (!accessToken && !refreshToken) {
-      return NextResponse.json(
-        { detail: "Not authenticated" },
-        { status: 401 }
-      );
+      // Most visitors are signed out. That is an answer, not an error worth a refresh attempt.
+      return NextResponse.json(null);
     }
 
     // 1. Try verifying access token first

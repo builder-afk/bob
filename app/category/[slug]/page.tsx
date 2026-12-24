@@ -1,7 +1,7 @@
 "use client";
 
 import { use } from "react";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import Link from "next/link";
 import { ArrowLeft, CheckCircle2, Building, Home, Key, TrendingUp, Tag, TreePine, BedDouble, Search } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";

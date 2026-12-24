@@ -4,7 +4,7 @@
 // Used by the home page and the builder profiles.
 
 import { useEffect, useRef, useState } from "react";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import Link from "next/link";
 import { Building2, ChevronLeft, ChevronRight, Play, X } from "lucide-react";
 import type { BuilderProject } from "@/store/useBuilderStore";
@@ -35,7 +35,7 @@ export function ProjectCard({ project, onOpen }: { project: Project; onOpen: () 
       className="group block w-full rounded-xl text-left sm:rounded-2xl"
     >
       <span className="relative block aspect-[3/4] overflow-hidden rounded-xl bg-gray-200 outline outline-2 outline-offset-2 outline-transparent transition-[outline-color] duration-300 group-hover:outline-[#F26522] sm:rounded-2xl">
-        <Image src={project.thumbnail} alt="" fill sizes="(min-width: 768px) 320px, 50vw" className="object-cover" />
+        <NearImage src={project.thumbnail} alt="" sizes="(min-width: 768px) 320px, 50vw" className="object-cover" />
         {previewing && (
           <video
             src={project.videoUrl}

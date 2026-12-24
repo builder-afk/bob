@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useViewerStore } from "@/store/useViewerStore";
 import {
   Paintbrush,
@@ -30,14 +31,9 @@ const floorMaterials = [
 ];
 
 export default function MaterialEditor() {
-  const {
-    showMaterialEditor,
-    toggleMaterialEditor,
-    wallColor,
-    setWallColor,
-    floorMaterial,
-    setFloorMaterial,
-  } = useViewerStore();
+  const { showMaterialEditor, toggleMaterialEditor, wallColor, setWallColor, floorMaterial, setFloorMaterial } = useViewerStore(
+    useShallow((s) => ({ showMaterialEditor: s.showMaterialEditor, toggleMaterialEditor: s.toggleMaterialEditor, wallColor: s.wallColor, setWallColor: s.setWallColor, floorMaterial: s.floorMaterial, setFloorMaterial: s.setFloorMaterial })),
+  );
 
   if (!showMaterialEditor) return null;
 

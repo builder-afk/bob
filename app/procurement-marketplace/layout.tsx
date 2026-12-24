@@ -1,9 +1,10 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import React, { useState, useRef, useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import Navbar from "@/components/landing/Navbar";
 import {
   LayoutDashboard, Search, ShoppingCart, MapPin,
@@ -70,7 +71,9 @@ export default function MarketplaceLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
-  const { sidebarOpen, setSidebarOpen, cart, copilotOpen, setCopilotOpen, deliveryLocation, setDeliveryLocation, searchQuery, setSearchQuery } = useProcurementStore();
+  const { sidebarOpen, setSidebarOpen, cart, copilotOpen, setCopilotOpen, deliveryLocation, setDeliveryLocation, searchQuery, setSearchQuery } = useProcurementStore(
+    useShallow((s) => ({ sidebarOpen: s.sidebarOpen, setSidebarOpen: s.setSidebarOpen, cart: s.cart, copilotOpen: s.copilotOpen, setCopilotOpen: s.setCopilotOpen, deliveryLocation: s.deliveryLocation, setDeliveryLocation: s.setDeliveryLocation, searchQuery: s.searchQuery, setSearchQuery: s.setSearchQuery })),
+  );
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [, setNotifOpen] = useState(false);
   const [locationOpen, setLocationOpen] = useState(false);

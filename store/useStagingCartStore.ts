@@ -5,18 +5,18 @@
 import { useEffect } from "react";
 import { create } from "zustand";
 import { createJSONStorage, persist } from "zustand/middleware";
-import type { FurnitureItem, MaterialVariant } from "@/lib/data/virtualStagingData";
+import type { Finish, Piece } from "@/lib/data/virtualStagingData";
 
 export interface CartItem {
-  furniture: FurnitureItem;
-  variant: MaterialVariant;
+  furniture: Piece;
+  variant: Finish;
   quantity: number;
 }
 
 interface StagingCartState {
   items: CartItem[];
   /** Add `quantity` of an item in a finish (defaults to its default finish). */
-  add: (item: FurnitureItem, variant?: MaterialVariant, quantity?: number) => void;
+  add: (item: Piece, variant?: Finish, quantity?: number) => void;
   /** Change every line of this item by `delta`; lines that reach 0 are removed. */
   updateQuantity: (itemId: string, delta: number) => void;
   /** Remove every line of this item. */

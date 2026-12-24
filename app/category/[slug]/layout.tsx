@@ -37,6 +37,10 @@ const CATEGORY_META: Record<string, { title: string; description: string }> = {
   },
 };
 
+/** Built ahead of time, one page per category. */
+export const generateStaticParams = () => Object.keys(CATEGORY_META).map((slug) => ({ slug }));
+export const dynamicParams = false; // Any other address is a 404
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
   const meta = CATEGORY_META[slug] || {

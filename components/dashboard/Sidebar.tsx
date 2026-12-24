@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import {
@@ -39,7 +40,7 @@ export default function Sidebar() {
     >
       {/* Logo */}
       <div className="flex items-center gap-2.5 px-5 py-5 border-b border-slate-200/80">
-        <Link href="/" className="flex items-center gap-2.5 min-w-0">
+        <HomeLink className="flex items-center gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-electric to-purple flex items-center justify-center shrink-0 shadow-sm">
             <Building2 className="w-5 h-5 text-white" />
           </div>
@@ -48,7 +49,7 @@ export default function Sidebar() {
               HouseVerse<span className="text-electric"> AI</span>
             </span>
           )}
-        </Link>
+        </HomeLink>
       </div>
 
       {/* Navigation */}
@@ -108,9 +109,9 @@ export default function Sidebar() {
             </div>
           )}
           {!collapsed && (
-            <Link href="/" className="text-slate-400 hover:text-slate-700 transition-colors" title="Log out">
+            <HomeLink className="text-slate-400 hover:text-slate-700 transition-colors" title="Log out">
               <LogOut className="w-4 h-4" />
-            </Link>
+            </HomeLink>
           )}
         </div>
       </div>

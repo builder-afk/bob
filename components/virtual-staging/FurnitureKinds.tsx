@@ -1,17 +1,12 @@
 import { useEffect, useRef } from "react";
 import Link from "next/link";
-import { FURNITURE_PAGES, isOnPage } from "@/lib/data/stagingCategories";
-import { getAllFurnitureItems } from "@/lib/data/virtualStagingData";
+import { FURNITURE_PAGES } from "@/lib/data/stagingCategories";
 
-const ITEMS = getAllFurnitureItems();
-
-/** Every kind of furniture and how many pieces it has, starting with all of them. */
-const KINDS = [
-  { slug: "", label: "All furniture", count: ITEMS.length },
-  ...FURNITURE_PAGES.map((page) => ({ slug: page.slug, label: page.label, count: ITEMS.filter((item) => isOnPage(item, page)).length })),
-];
+const KINDS = [{ slug: "", label: "All furniture" }, ...FURNITURE_PAGES];
 
 interface FurnitureKindsProps {
+  /** How many pieces each kind has, by its slug. */
+  counts: Record<string, number>;
   /** Empty for all furniture. */
   active: string;
   /** Leave out to make each kind a link to its own page. */
@@ -19,7 +14,7 @@ interface FurnitureKindsProps {
 }
 
 /** The furniture filter: a list at the side of the grid, or a row to swipe along on phones and tablets. */
-export default function FurnitureKinds({ active, onSelect }: FurnitureKindsProps) {
+export default function FurnitureKinds({ counts, active, onSelect }: FurnitureKindsProps) {
   const rowRef = useRef<HTMLElement>(null);
 
   // Keep the chosen kind in view in the row.
@@ -29,14 +24,14 @@ export default function FurnitureKinds({ active, onSelect }: FurnitureKindsProps
     if (row && chosen) row.scrollTo({ left: chosen.offsetLeft - (row.clientWidth - chosen.offsetWidth) / 2 });
   }, [active]);
 
-  const items = KINDS.map(({ slug, label, count }) => {
+  const items = KINDS.map(({ slug, label }) => {
     const className = `flex w-full items-baseline justify-between gap-2 whitespace-nowrap border-b-2 py-3 text-left text-[14px] transition-colors lg:whitespace-normal lg:border-b-0 lg:border-l-2 lg:py-[7px] lg:pl-4 ${
       slug === active ? "border-[#F26522] font-semibold text-gray-900" : "border-transparent text-gray-600 hover:text-gray-900"
     }`;
     const content = (
       <>
         {label}
-        <span className="text-[13px] font-normal tabular-nums text-gray-500">{count}</span>
+        <span className="text-[13px] font-normal tabular-nums text-gray-500">{counts[slug]}</span>
       </>
     );
     return (

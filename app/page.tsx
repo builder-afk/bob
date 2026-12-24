@@ -1,6 +1,4 @@
-"use client";
 import Link from "next/link";
-import { motion } from "framer-motion";
 import {
   ArrowRight,
   ChevronRight,
@@ -15,6 +13,7 @@ import FlythroughShowcase from "@/components/landing/FlythroughShowcase";
 import TargetAudience from "@/components/landing/TargetAudience";
 import IndustryDirectory from "@/components/landing/IndustryDirectory";
 import FAQ from "@/components/landing/FAQ";
+
 export default function BuildersPage() {
   return (
     <div className="min-h-screen bg-slate-50 font-body">
@@ -37,44 +36,44 @@ export default function BuildersPage() {
         {/* Isometric room drawing (scripts/iso-room): framing the text, faded behind it */}
         <div
           aria-hidden
-          className="absolute inset-0 z-0 bg-[length:1150px_auto] bg-center bg-no-repeat mix-blend-multiply pointer-events-none lg:bg-[length:1500px_auto]"
+          className="absolute inset-0 z-0 overflow-hidden mix-blend-multiply pointer-events-none"
           style={{
-            backgroundImage: "url(/hero/isometric-room.svg)",
             maskImage:
               "radial-gradient(ellipse 580px 85% at 50% 62%, rgb(0 0 0 / 0.1) 58%, rgb(0 0 0 / 0.75) 100%), linear-gradient(to top, transparent, #000 22%)",
             maskComposite: "intersect",
           }}
-        />
+        >
+          <picture>
+            <source media="(min-width: 1024px)" srcSet="/hero/isometric-room.svg" />
+            {/* eslint-disable-next-line @next/next/no-img-element -- a drawing, already made for each screen size */}
+            <img
+              src="/hero/isometric-room-small.avif"
+              alt=""
+              fetchPriority="high"
+              className="absolute left-1/2 top-1/2 w-[1150px] max-w-none -translate-x-1/2 -translate-y-1/2 lg:w-[1500px]"
+            />
+          </picture>
+        </div>
         <div className="relative z-10 section-container flex flex-col items-center text-center">
-          <motion.div
-            initial={{ opacity: 0, scale: 0.9 }}
-            animate={{ opacity: 1, scale: 1 }}
-            transition={{ duration: 0.5, delay: 0.1 }}
-            className="inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-gray-200/90 shadow-sm mb-6"
+          <div
+            className="hero-rise inline-flex items-center gap-2.5 px-4 py-1.5 rounded-full bg-white border border-gray-200/90 shadow-sm mb-6"
           >
             <span className="w-2 h-2 rounded-full bg-[#A85338]" />
             <span className="text-[11px] font-mono font-bold tracking-widest text-gray-700 uppercase">
               PROPERTY MARKETING INFRASTRUCTURE & COST ENGINE
             </span>
-          </motion.div>
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.6 }}
-          >
+          </div>
+          <div className="hero-rise">
             <h1 className="font-heading italic text-6xl sm:text-7xl lg:text-[5.5rem] leading-[0.95] tracking-[-0.03em] text-gray-900 mb-6 max-w-4xl mx-auto">
               Sell units faster. Eliminate estimate overruns.
             </h1>
             <p className="text-gray-600 text-lg max-w-2xl mx-auto mb-10 font-normal leading-relaxed">
               Turn architectural plans into photorealistic 3D tours and city-calibrated material estimates. Commercial builders use our platform to close buyers 40% faster and protect gross margins before groundbreaking.
             </p>
-          </motion.div>
+          </div>
           {/* CTAs */}
-          <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.5, delay: 0.15 }}
-            className="flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
+          <div
+            className="hero-rise flex flex-col sm:flex-row items-center justify-center gap-4 mb-16"
           >
             <Link
               href="/scope-request"
@@ -91,14 +90,11 @@ export default function BuildersPage() {
               <span>Inspect 3D Virtual Staging</span>
               <ChevronRight className="w-4 h-4 text-gray-500" />
             </Link>
-          </motion.div>
+          </div>
 
           {/* Platform Pillars */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.8, delay: 0.25, ease: [0.16, 1, 0.3, 1] }}
-            className="w-full max-w-4xl mx-auto border-t border-gray-200/80 pt-8"
+          <div
+            className="hero-rise w-full max-w-4xl mx-auto border-t border-gray-200/80 pt-8"
           >
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-left">
               <div className="border-r-0 md:border-r border-gray-200/70 pr-4">
@@ -126,7 +122,7 @@ export default function BuildersPage() {
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
       <div className="section-container pb-24">

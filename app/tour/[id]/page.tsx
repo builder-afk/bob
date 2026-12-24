@@ -1,26 +1,11 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import LazyScene from "@/components/viewer/LazyScene";
 import { Building2, Share2, Maximize, ExternalLink, Calendar, X, CheckCircle } from "lucide-react";
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-
-const Scene = dynamic(() => import("@/components/viewer/Scene"), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center bg-gray-900">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center animate-pulse">
-          <Building2 className="w-6 h-6 text-gray-900" />
-        </div>
-        <p className="text-gray-400 text-[14px] font-medium tracking-wide uppercase">
-          Loading 360° Tour...
-        </p>
-      </div>
-    </div>
-  ),
-});
+import { motion, AnimatePresence } from "@/lib/motion";
 
 export default function TourPage() {
   const [isBookingModalOpen, setIsBookingModalOpen] = useState(false);
@@ -40,11 +25,11 @@ export default function TourPage() {
       {/* Top Bar */}
       <div className="absolute top-0 left-0 right-0 z-30 flex items-center justify-between px-4 py-4 bg-gradient-to-b from-black/50 to-transparent pointer-events-none">
         <div className="flex items-center gap-4 pointer-events-auto">
-          <Link href="/" className="flex items-center gap-2">
+          <HomeLink className="flex items-center gap-2">
             <div className="w-9 h-9 rounded-full bg-white flex items-center justify-center shadow-lg">
               <span className="text-gray-900 text-[14px] font-heading italic font-bold mt-0.5">h</span>
             </div>
-          </Link>
+          </HomeLink>
           <div className="h-4 w-px bg-white/20" />
           <span className="text-[13px] text-white/80 font-medium tracking-wide uppercase">Interactive 360° Tour</span>
         </div>
@@ -66,7 +51,18 @@ export default function TourPage() {
       </div>
 
       {/* 3D Scene */}
-      <Scene />
+      <LazyScene>
+        <div className="absolute inset-0 flex items-center justify-center bg-gray-900">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-white flex items-center justify-center animate-pulse">
+              <Building2 className="w-6 h-6 text-gray-900" />
+            </div>
+            <p className="text-gray-400 text-[14px] font-medium tracking-wide uppercase">
+              Loading 360° Tour...
+            </p>
+          </div>
+        </div>
+      </LazyScene>
 
       {/* Info Card */}
       <div className="absolute left-4 sm:left-6 bottom-4 sm:bottom-6 z-20 bg-black/60 backdrop-blur-xl border border-white/10 rounded-3xl p-5 max-w-[340px] shadow-2xl">

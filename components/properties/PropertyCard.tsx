@@ -1,6 +1,6 @@
 "use client";
 
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import Image from "next/image";
 import Link from "next/link";
 import { MapPin, ShieldCheck, ArrowRight, Maximize, Compass, Building2, Sofa, KeyRound, CheckCircle2 } from "lucide-react";

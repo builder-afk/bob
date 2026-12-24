@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { Home, Package, Sparkles, Building2, Search } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 
@@ -32,13 +33,12 @@ export default function NotFound() {
 
           {/* Quick Actions */}
           <div className="flex flex-wrap items-center justify-center gap-3 pt-2">
-            <Link
-              href="/"
+            <HomeLink
               className="px-6 py-3 rounded-full bg-[#171717] text-white hover:bg-[#F26522] text-xs font-semibold flex items-center gap-2 shadow-sm transition-all cursor-pointer"
             >
               <Home className="w-4 h-4" />
               <span>Back to Home</span>
-            </Link>
+            </HomeLink>
 
             <button
               type="button"

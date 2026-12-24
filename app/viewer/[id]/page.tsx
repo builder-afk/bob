@@ -1,26 +1,12 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import LazyScene from "@/components/viewer/LazyScene";
 import Link from "next/link";
 import { useParams } from "next/navigation";
 import { ArrowLeft, Building2 } from "lucide-react";
 import ViewerToolbar from "@/components/viewer/ViewerToolbar";
 import MaterialEditor from "@/components/viewer/MaterialEditor";
 import { useViewerStore } from "@/store/useViewerStore";
-
-const Scene = dynamic(() => import("@/components/viewer/Scene"), {
-  ssr: false,
-  loading: () => (
-    <div className="absolute inset-0 flex items-center justify-center bg-space-black">
-      <div className="flex flex-col items-center gap-4">
-        <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-electric to-purple flex items-center justify-center animate-pulse-glow">
-          <Building2 className="w-6 h-6 text-white" />
-        </div>
-        <p className="text-slate-500 text-sm font-display">Loading 3D Engine...</p>
-      </div>
-    </div>
-  ),
-});
 
 export default function ViewerPage() {
   const params = useParams();
@@ -68,7 +54,16 @@ export default function ViewerPage() {
       </div>
 
       {/* 3D Scene */}
-      <Scene />
+      <LazyScene>
+        <div className="absolute inset-0 flex items-center justify-center bg-space-black">
+          <div className="flex flex-col items-center gap-4">
+            <div className="w-12 h-12 rounded-2xl bg-gradient-to-br from-electric to-purple flex items-center justify-center animate-pulse-glow">
+              <Building2 className="w-6 h-6 text-white" />
+            </div>
+            <p className="text-slate-500 text-sm font-display">Loading 3D Engine...</p>
+          </div>
+        </div>
+      </LazyScene>
 
       {/* Material Editor */}
       <MaterialEditor />

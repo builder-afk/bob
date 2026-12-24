@@ -7,6 +7,10 @@ interface Props {
   params: Promise<{ id: string }>;
 }
 
+/** Built ahead of time, one page per property. */
+export const generateStaticParams = () => properties.map(({ id }) => ({ id: String(id) }));
+export const dynamicParams = false; // Any other address is a 404
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { id } = await params;
   const property = properties.find((p) => p.id === id);

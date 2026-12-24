@@ -5,6 +5,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { usePathname } from "next/navigation";
 import { LayoutDashboard, LogOut, Menu, MessageCircle, Search, User, X } from "lucide-react";
 import { BUSINESS, WHATSAPP } from "@/lib/constants";
@@ -99,9 +100,9 @@ export default function Navbar() {
         }`}
       >
         <div className="section-container flex h-16 items-center justify-between gap-6">
-          <Link href="/" onClick={closeMenus} className="shrink-0 font-heading text-[27px] italic leading-none text-gray-900">
+          <HomeLink onClick={closeMenus} className="shrink-0 font-heading text-[27px] italic leading-none text-gray-900">
             {BUSINESS.name}
-          </Link>
+          </HomeLink>
 
           <nav aria-label="Main" className="hidden h-full items-center gap-6 lg:flex xl:gap-8">
             {NAV_LINKS.map((link) => {

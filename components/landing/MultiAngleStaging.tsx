@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import {
   Camera,
   CheckCircle2,
@@ -9,6 +9,7 @@ import {
   ArrowRight,
   ShieldCheck,
 } from "lucide-react";
+import NearImage from "@/components/ui/NearImage";
 import { ImageComparisonSlider } from "@/components/ui/ImageComparisonSlider";
 import Link from "next/link";
 
@@ -392,13 +393,7 @@ export default function MultiAngleStaging() {
                     transition={{ duration: 0.35, ease: "easeInOut" }}
                     className="absolute inset-0 w-full h-full"
                   >
-                    <img
-                      src={currentAngle.src}
-                      alt={currentAngle.label}
-                      loading="lazy"
-                      decoding="async"
-                      className="w-full h-full object-cover object-center"
-                    />
+                    <NearImage src={currentAngle.src} alt={currentAngle.label} sizes="(min-width: 1024px) 900px, 92vw" className="object-cover object-center" />
 
                     {/* Gradient Overlay */}
                     <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent pointer-events-none" />
@@ -454,13 +449,7 @@ export default function MultiAngleStaging() {
                             : "border-gray-200 hover:border-gray-300 hover:scale-[1.01]"
                         }`}
                       >
-                        <img
-                          src={angle.src}
-                          alt={angle.label}
-                          loading="lazy"
-                          decoding="async"
-                          className="w-full h-full object-cover"
-                        />
+                        <NearImage src={angle.src} alt={angle.label} sizes="(min-width: 1024px) 190px, 42vw" className="object-cover" />
                         <div className={`absolute inset-0 transition-opacity ${isSelected ? "bg-black/20" : "bg-black/40 group-hover:bg-black/20"}`} />
                         
                         {/* Label Badge */}

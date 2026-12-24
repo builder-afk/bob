@@ -1,6 +1,6 @@
 "use client";
 
-import { motion, useScroll, useMotionValueEvent, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { useRef, useState, useEffect } from "react";
 import { MessageCircle, Camera, Wand2, Rocket, ArrowRight, CheckCircle2, Clock, Zap, TrendingUp } from "lucide-react";
 
@@ -119,7 +119,6 @@ function StepCard({
   return (
     <motion.div
       onClick={onClick}
-      layout
       initial={{ opacity: 0, y: 40 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: "-40px" }}
@@ -254,26 +253,24 @@ export default function HowItWorks() {
   const sectionRef = useRef<HTMLElement>(null);
   const [activeStep, setActiveStep] = useState(0);
 
-  const { scrollYProgress } = useScroll({
-    target: sectionRef,
-    offset: ["start center", "end center"],
-  });
-
   // Also allow auto-cycling when section is in view
   const [isHovered, setIsHovered] = useState(false);
   const [hasInteracted, setHasInteracted] = useState(false);
 
   // Auto-advance steps based on scroll
-  useMotionValueEvent(scrollYProgress, "change", (latest) => {
+  useEffect(() => {
     if (hasInteracted) return;
-    // Map scroll progress to step index (0 to 3)
-    const stepFromScroll = Math.max(0, Math.min(3, Math.floor(latest * 4)));
-    if (stepFromScroll !== activeStep) {
-      setActiveStep(stepFromScroll);
-    }
-  });
-
-
+    const onScroll = () => {
+      const box = sectionRef.current?.getBoundingClientRect();
+      if (!box) return;
+      const middle = window.innerHeight / 2;
+      if (box.top > middle || box.bottom < middle) return;
+      // Map scroll progress to step index (0 to 3)
+      setActiveStep(Math.min(steps.length - 1, Math.floor(((middle - box.top) / box.height) * steps.length)));
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [hasInteracted]);
 
   useEffect(() => {
     if (isHovered || hasInteracted) return;
@@ -337,7 +334,6 @@ export default function HowItWorks() {
                 background: `linear-gradient(135deg, ${currentStep.accentLight}, white)`,
                 border: `1.5px solid ${currentStep.accentBorder}`,
               }}
-              layout
               transition={{ duration: 0.5 }}
             >
               {/* Background glow */}

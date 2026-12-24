@@ -2,7 +2,8 @@
 
 import { useEffect, useState } from "react";
 import { ChevronsLeftRight } from "lucide-react";
-import { useSliderDrag } from "@/components/ui/ImageComparisonSlider";
+import { sizedPhoto } from "@/lib/sizedPhoto";
+import { useSliderDrag } from "@/components/ui/ImageComparisonSlider/useSliderDrag";
 
 export type ViewMode = "after" | "before" | "compare";
 
@@ -19,6 +20,8 @@ interface RoomViewportProps {
   mode: ViewMode;
   /** What is being worked on. Shows the loading skeleton. */
   busy: string | null;
+  /** How wide the frame is drawn, to download photos no larger than needed. */
+  sizes?: string;
 }
 
 const LAYER = "absolute inset-0 h-full w-full select-none pointer-events-none";
@@ -36,6 +39,7 @@ export default function RoomViewport({
   description,
   mode,
   busy,
+  sizes = "(min-width: 1024px) 1000px, 92vw",
 }: RoomViewportProps) {
   // Oldest first. A new picture fades in over the last one, which stays fully
   // opaque underneath until the fade is done, so the room never dips or flashes.
@@ -54,7 +58,10 @@ export default function RoomViewport({
   useEffect(() => {
     let current = true;
     const image = new Image();
-    image.src = variation;
+    const { src, srcSet = "", sizes: imageSizes = "" } = sizedPhoto(variation, sizes);
+    image.sizes = imageSizes;
+    image.srcset = srcSet;
+    image.src = src;
     image
       .decode()
       .then(() => {
@@ -66,7 +73,7 @@ export default function RoomViewport({
     return () => {
       current = false;
     };
-  }, [variation]);
+  }, [variation, sizes]);
 
   const loading = layers.at(-1) !== variation && failed !== variation;
   const comparing = mode === "compare" && !busy;
@@ -81,13 +88,13 @@ export default function RoomViewport({
       className="relative w-full overflow-hidden rounded-2xl sm:rounded-3xl bg-slate-200 shadow-xl"
       aria-busy={loading || busy !== null}
     >
-      {/* eslint-disable @next/next/no-img-element -- every layer must be the exact same,
-          un-resampled size, or locked pixels would not line up */}
-      <img src={photo} alt="" className={LAYER} />
+      {/* eslint-disable @next/next/no-img-element -- sizedPhoto() gives every layer the
+          same size, or locked pixels would not line up */}
+      <img {...sizedPhoto(photo, sizes)} alt="" fetchPriority="high" className={LAYER} />
       {layers.map((src, index) => (
         <img
           key={src}
-          src={src}
+          {...sizedPhoto(src, sizes)}
           alt={index === layers.length - 1 && overlayLayers.length === 0 ? description : ""}
           onAnimationEnd={() => setLayers((shown) => (shown.at(-1) === src ? [src] : shown))}
           className={`${LAYER} ${index > 0 ? "animate-[layer-fade_700ms_ease-in-out] motion-reduce:animate-none" : ""}`}
@@ -96,13 +103,13 @@ export default function RoomViewport({
       {overlayLayers.map((src, index) => (
         <img
           key={src}
-          src={src}
+          {...sizedPhoto(src, sizes)}
           alt={index === overlayLayers.length - 1 ? description : ""}
           className={`${LAYER} animate-[layer-fade_350ms_ease-in-out] motion-reduce:animate-none`}
         />
       ))}
       <img
-        src={photo}
+        {...sizedPhoto(photo, sizes)}
         alt={mode === "before" ? "The room as photographed" : ""}
         className={`${LAYER} transition-opacity duration-500 motion-reduce:transition-none ${
           mode === "after" ? "opacity-0" : "opacity-100"

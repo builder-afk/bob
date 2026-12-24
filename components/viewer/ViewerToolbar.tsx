@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useViewerStore, NavigationMode } from "@/store/useViewerStore";
 import {
   RotateCcw,
@@ -21,15 +22,9 @@ const modes: { id: NavigationMode; icon: typeof Eye; label: string }[] = [
 ];
 
 export default function ViewerToolbar() {
-  const {
-    mode,
-    setMode,
-    toggleMaterialEditor,
-    showMaterialEditor,
-    toggleFullscreen,
-    toggleMinimap,
-    showMinimap,
-  } = useViewerStore();
+  const { mode, setMode, toggleMaterialEditor, showMaterialEditor, toggleFullscreen, toggleMinimap, showMinimap } = useViewerStore(
+    useShallow((s) => ({ mode: s.mode, setMode: s.setMode, toggleMaterialEditor: s.toggleMaterialEditor, showMaterialEditor: s.showMaterialEditor, toggleFullscreen: s.toggleFullscreen, toggleMinimap: s.toggleMinimap, showMinimap: s.showMinimap })),
+  );
 
   return (
     <div className="viewer-toolbar">

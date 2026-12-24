@@ -1,8 +1,9 @@
 "use client";
 
-import { useState, useMemo, useEffect, useRef } from "react";
+import { useState, useMemo, useRef } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import HomeLink from "@/components/ui/HomeLink";
+import { motion, AnimatePresence } from "@/lib/motion";
 import {
   MapPin,
   ArrowLeft,
@@ -18,6 +19,7 @@ import {
 import { useProjectStore, Project } from "@/store/useProjectStore";
 import Navbar from "@/components/landing/Navbar";
 import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 
 const locations = [
   "All Locations",
@@ -46,7 +48,6 @@ const projectTypes = [
 
 export default function ExplorePage() {
   const projects = useProjectStore((s) => s.projects);
-  const [loading, setLoading] = useState(true);
   const [searchLocation, setSearchLocation] = useState("All Locations");
   const [searchBudget, setSearchBudget] = useState("any");
   const [searchType, setSearchType] = useState("All");
@@ -55,12 +56,6 @@ export default function ExplorePage() {
   // Booking Modal State
   const [bookingProject, setBookingProject] = useState<Project | null>(null);
   const [isBooked, setIsBooked] = useState(false);
-
-  // Simulate loading
-  useEffect(() => {
-    const timer = setTimeout(() => setLoading(false), 1200);
-    return () => clearTimeout(timer);
-  }, []);
 
   const featuredProjects = useMemo(() => {
     return [...projects].sort((a, b) => b.views - a.views).slice(0, 6);
@@ -93,18 +88,6 @@ export default function ExplorePage() {
     }, 2500);
   };
 
-  if (loading) {
-    return (
-      <div className="min-h-screen bg-slate-50 pt-24 pb-24">
-        <div className="section-container">
-          <div className="skeleton h-12 w-64 mb-4 bg-slate-200 animate-pulse rounded-md" />
-          <div className="skeleton h-6 w-96 mb-12 bg-slate-200 animate-pulse rounded-md" />
-          <div className="skeleton h-20 w-full rounded-[1.5rem] mb-16 bg-slate-200 animate-pulse" />
-        </div>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-slate-50 font-body">
       <Navbar />
@@ -116,13 +99,12 @@ export default function ExplorePage() {
 
         <div className="relative section-container">
           {/* Back Link */}
-          <Link
-            href="/"
+          <HomeLink
             className="inline-flex items-center gap-2 text-sm text-slate-500 hover:text-slate-800 transition-colors mb-10"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Home
-          </Link>
+          </HomeLink>
 
           <motion.div
             initial={{ opacity: 0, y: 20 }}
@@ -132,7 +114,7 @@ export default function ExplorePage() {
             <h1 className="font-heading italic text-6xl sm:text-7xl lg:text-[6rem] leading-[0.9] tracking-[-3px] text-slate-900 mb-4">
               Explore Properties
             </h1>
-            <p className="text-slate-500 text-lg max-w-2xl mb-10 font-light leading-relaxed">
+            <p className="text-slate-500 text-lg max-w-2xl mb-10 leading-relaxed">
               Discover premium flats and villas. Take immersive 360° virtual tours, compare specs,
               and book an on-site visit for your dream property.
             </p>
@@ -274,7 +256,7 @@ export default function ExplorePage() {
 
           {filteredProjects.length > 0 ? (
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <AnimatePresence mode="popLayout">
+              <AnimatePresence>
                 {filteredProjects.map((project, i) => (
                   <ProjectCard
                     key={project.id}
@@ -339,7 +321,7 @@ export default function ExplorePage() {
               ) : (
                 <>
                   <h3 className="font-heading italic text-3xl text-slate-900 mb-2 pr-8">Book On-Site Visit</h3>
-                  <p className="text-[14px] text-slate-500 font-light mb-8">
+                  <p className="text-[14px] text-slate-500 mb-8">
                     Schedule a time to see {bookingProject.name} in person.
                   </p>
 
@@ -428,6 +410,9 @@ function ProjectCard({ project, index = 0, variant = "horizontal", onBook }: Pro
                 src={project.thumbnail}
                 alt={project.name}
                 fill
+                loading={index === 0 ? "eager" : "lazy"}
+                sizes="340px"
+                quality={60}
                 className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
               />
             )}
@@ -498,10 +483,10 @@ function ProjectCard({ project, index = 0, variant = "horizontal", onBook }: Pro
       >
         <Link href={`/tour/${project.id}`} className="block relative aspect-[4/3] rounded-[16px] overflow-hidden bg-slate-100 mb-5 border border-slate-100">
           {project.thumbnail && (
-            <Image
+            <NearImage
               src={project.thumbnail}
               alt={project.name}
-              fill
+              sizes="(min-width: 1024px) 400px, 92vw"
               className="object-cover group-hover:scale-105 transition-transform duration-700 ease-out"
             />
           )}

@@ -1,9 +1,10 @@
 "use client";
 
 import { useState, useMemo } from "react";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import {
   Search, SlidersHorizontal, Grid3X3, List, MapPin,
   Package, X, ChevronRight, Clock,
@@ -29,12 +30,13 @@ export default function DiscoverPage() {
   const initialQuery = searchParams.get("q") || "";
 
   const [search, setSearch] = useState(initialQuery);
+  const settledSearch = useDebouncedValue(search);
   const [selectedCategory, setSelectedCategory] = useState<ProductCategory | null>(initialCategory);
   const [sortBy, setSortBy] = useState("relevance");
   const [viewMode, setViewMode] = useState<"grid" | "list">("grid");
   const [filtersOpen, setFiltersOpen] = useState(false);
   const [selectedBrands, setSelectedBrands] = useState<string[]>([]);
-  const { deliveryLocation } = useProcurementStore();
+  const deliveryLocation = useProcurementStore((s) => s.deliveryLocation);
 
   // Build product data with best supplier info
   const productData = useMemo(() => {
@@ -59,8 +61,8 @@ export default function DiscoverPage() {
   const filtered = useMemo(() => {
     let result = productData;
 
-    if (search) {
-      const q = search.toLowerCase();
+    if (settledSearch) {
+      const q = settledSearch.toLowerCase();
       result = result.filter(
         (d) =>
           d.product.name.toLowerCase().includes(q) ||
@@ -92,7 +94,7 @@ export default function DiscoverPage() {
     }
 
     return result;
-  }, [productData, search, selectedCategory, selectedBrands, sortBy]);
+  }, [productData, settledSearch, selectedCategory, selectedBrands, sortBy]);
 
   const allBrands = [...new Set(PRODUCTS.map((p) => p.brand))];
 

@@ -1,9 +1,10 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useState, useMemo } from "react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import {
   Star, MapPin, Shield, Clock, Package,
   CheckCircle2, ShoppingCart, TrendingUp, 
@@ -62,7 +63,9 @@ export default function ProductDetailPage() {
   const [procurementTab, setProcurementTab] = useState<"all" | "local" | "distributor" | "homerun">("all");
   const [addedToast, setAddedToast] = useState(false);
 
-  const { addToCart, deliveryLocation } = useProcurementStore();
+  const { addToCart, deliveryLocation } = useProcurementStore(
+    useShallow((s) => ({ addToCart: s.addToCart, deliveryLocation: s.deliveryLocation })),
+  );
 
   // Filtered suppliers based on tab
   const filteredSuppliers = useMemo(() => {

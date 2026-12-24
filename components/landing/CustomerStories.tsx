@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useInView, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
+import { useInView } from "@/lib/hooks/useInView";
 import { useRef, useState } from "react";
 import { Quote, X, Star, TrendingUp, Users, Award, ArrowUpRight } from "lucide-react";
 
@@ -293,7 +294,7 @@ export default function CustomerStories() {
               <motion.button
                 key={idx}
                 onClick={() => setSelectedStory(story)}
-                className="relative rounded-2xl sm:rounded-[20px] overflow-hidden cursor-pointer text-left group focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]/30"
+                className="relative rounded-2xl sm:rounded-[20px] overflow-hidden cursor-pointer text-left group transition-[translate,scale] duration-300 hover:-translate-y-[3px] active:scale-[0.99] focus:outline-none focus-visible:ring-2 focus-visible:ring-[#171717]/30"
                 style={{
                   gridArea: story.gridArea,
                   background: story.accentLight,
@@ -306,8 +307,6 @@ export default function CustomerStories() {
                   delay: 0.2 + idx * 0.08,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                whileHover={{ y: -3 }}
-                whileTap={{ scale: 0.99 }}
               >
                 {/* Hover gradient overlay */}
                 <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 bg-gradient-to-br from-white/60 via-transparent to-white/30 pointer-events-none" />

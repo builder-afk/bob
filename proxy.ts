@@ -96,16 +96,7 @@ export async function proxy(request: NextRequest) {
 // Support default export as well
 export default proxy;
 
+// It only guards the dashboard, so every other page skips it and can be served from a cache.
 export const config = {
-  matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico, sitemap.xml, robots.txt
-     * - public folder files
-     * - api routes (handled independently)
-     */
-    "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
-  ],
+  matcher: ["/dashboard", "/dashboard/:path*"],
 };

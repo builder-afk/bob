@@ -10,7 +10,7 @@ import CartBar from "@/components/virtual-staging/CartBar";
 import FurnitureCard from "@/components/virtual-staging/FurnitureCard";
 import FurniturePhoto from "@/components/virtual-staging/FurniturePhoto";
 import { ROOM_PAGES, isOnPage, pageForPiece } from "@/lib/data/stagingCategories";
-import { VIRTUAL_STAGING_ROOMS, getAllFurnitureItems, getFurnitureItemById } from "@/lib/data/virtualStagingData";
+import { VIRTUAL_STAGING_ROOMS, getAllFurnitureItems, getFurnitureItemById, toPiece } from "@/lib/data/virtualStagingData";
 
 type Props = { params: Promise<{ id: string }> };
 
@@ -119,7 +119,7 @@ export default async function FurniturePiecePage({ params }: Props) {
           </h2>
           <ul className="mt-8 grid grid-cols-2 gap-x-4 gap-y-8 sm:grid-cols-3 sm:gap-x-6 lg:grid-cols-4 sm:max-lg:[&>li:last-child]:hidden">
             {similar.map((other) => (
-              <FurnitureCard key={other.id} item={other} />
+              <FurnitureCard key={other.id} item={toPiece(other)} />
             ))}
           </ul>
         </section>

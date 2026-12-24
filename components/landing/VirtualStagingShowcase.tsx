@@ -4,10 +4,10 @@
 // Visitors drag the divider and switch the furniture style.
 
 import { useRef, useState } from "react";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import Link from "next/link";
-import { useInView } from "framer-motion";
 import { ArrowRight, Wand2 } from "lucide-react";
+import { useInView } from "@/lib/hooks/useInView";
 import RoomViewport from "@/components/virtual-staging/room-visualizer/RoomViewport";
 
 const EMPTY_ROOM = "/trick/living-room-empty.webp";
@@ -23,7 +23,7 @@ export default function VirtualStagingShowcase() {
   const [style, setStyle] = useState(STYLES[0]);
   const stageRef = useRef<HTMLDivElement>(null);
   // The full-size photos load only once the visitor is close to them.
-  const near = useInView(stageRef, { once: true, margin: "600px 0px" });
+  const near = useInView(stageRef, { once: true, margin: "400px 0px" });
 
   return (
     <section
@@ -79,7 +79,7 @@ export default function VirtualStagingShowcase() {
                     active ? "outline-[#F26522]" : "opacity-70 outline-transparent group-hover:opacity-100"
                   }`}
                 >
-                  <Image src={option.src} alt="" fill sizes="(min-width: 640px) 200px, 100px" className="object-cover" />
+                  <NearImage src={option.src} alt="" sizes="(min-width: 640px) 200px, 100px" className="object-cover" />
                 </span>
                 <span className={`mt-2.5 block text-[12px] font-semibold sm:text-[14px] ${active ? "text-gray-900" : "text-gray-600"}`}>
                   {option.name}

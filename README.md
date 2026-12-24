@@ -167,7 +167,16 @@ npm run build
 pm2 start ecosystem.config.cjs
 ```
 
-Then point Nginx at the app with `deploy/nginx/load-balancer.conf`. It sends traffic to ports 3000 and 3001 using least-connections, with gzip and long-lived caching for static assets.
+This starts two groups of workers, on ports 3000 and 3001, sharing the CPU cores. Then point Nginx at them with `deploy/nginx/load-balancer.conf`. It sends each request to the less busy group, tries the other if one is down, and caches static files and resized images in `/var/cache/nginx/web`.
+
+- **Accounts need a database here.** Without `DATABASE_URL`, each worker keeps its own list of users, so sign-ins fail at random. API rate limits are also counted per worker.
+- **Database connections:** each worker opens at most `DATABASE_POOL_SIZE` (default 5). Workers × that number must stay under PostgreSQL's limit, 100 by default.
+
+**CDN (optional)**
+
+- Simplest: put the whole domain behind a CDN such as Cloudflare. Pages, images and scripts already send the right caching headers. Keep the `_rsc` query parameter in the cache key, and never cache `/api/` or `/dashboard`. After each deploy, clear the CDN's cached pages.
+- Or serve only the JavaScript, CSS and fonts from a CDN: set `CDN_URL` before `npm run build`, with the CDN pulling from this site.
+- Files in `public/` are cached for a year, so give a changed picture a new file name.
 
 **Vercel:** import the repo and set the environment variables above.
 

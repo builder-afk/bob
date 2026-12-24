@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { motion, Variants } from "framer-motion";
+import { motion, type Variants } from "@/lib/motion";
 import Link from "next/link";
 import Image from "next/image";
 import { 
@@ -92,7 +92,7 @@ export default function UserDashboard() {
             className="flex flex-col md:flex-row md:items-end justify-between gap-6"
           >
             <div>
-              <h1 className="text-4xl md:text-5xl font-heading text-slate-900 mb-3">My Dashboard</h1>
+              <h1 className="text-4xl md:text-5xl font-display text-slate-900 mb-3">My Dashboard</h1>
               <p className="text-slate-500">Manage your consultations, quotes, and saved properties.</p>
             </div>
             <div className="flex gap-4">
@@ -149,7 +149,7 @@ export default function UserDashboard() {
                 {upcomingVisits.map((visit) => (
                   <motion.div key={visit.id} variants={itemVariants} className="bg-white rounded-[1.5rem] p-6 border border-slate-200 shadow-sm hover:shadow-md transition-shadow group flex flex-col md:flex-row gap-6">
                     <div className="w-full md:w-48 h-32 rounded-xl overflow-hidden shrink-0 relative">
-                      <Image src={visit.image} alt="Project" fill className="object-cover group-hover:scale-105 transition-transform duration-500" />
+                      <Image src={visit.image} alt="Project" fill sizes="(min-width: 768px) 192px, 92vw" className="object-cover group-hover:scale-105 transition-transform duration-500" />
                     </div>
                     <div className="flex-1 flex flex-col justify-center">
                       <div className="flex justify-between items-start mb-2">
@@ -237,7 +237,7 @@ export default function UserDashboard() {
                   {savedBuilders.map((builder) => (
                     <motion.div key={builder.id} variants={itemVariants} className="bg-white rounded-2xl p-5 border border-slate-200 shadow-sm group">
                       <div className="flex justify-between items-start mb-4">
-                        <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-heading text-xl">
+                        <div className="w-12 h-12 rounded-full bg-blue-600 flex items-center justify-center text-white font-display text-xl">
                           {builder.name.charAt(0)}
                         </div>
                         <button className="text-slate-400 hover:text-red-500 transition-colors">

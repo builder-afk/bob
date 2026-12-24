@@ -1,7 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { motion, useInView } from "framer-motion";
+import { motion } from "@/lib/motion";
+import { useInView } from "@/lib/hooks/useInView";
 import { ChevronsLeftRight, Sparkles, Image as ImageIcon } from "lucide-react";
 import { ImageComparisonSliderProps } from "./types";
 import { useSliderDrag } from "./useSliderDrag";

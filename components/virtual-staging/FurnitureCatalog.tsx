@@ -6,17 +6,17 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Search } from "lucide-react";
 import FurnitureCard from "@/components/virtual-staging/FurnitureCard";
 import FurnitureKinds from "@/components/virtual-staging/FurnitureKinds";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
 import { FURNITURE_PAGES, isOnPage } from "@/lib/data/stagingCategories";
-import { getAllFurnitureItems, type FurnitureItem } from "@/lib/data/virtualStagingData";
+import type { Piece } from "@/lib/data/virtualStagingData";
 
-const SORTS: { label: string; compare?: (a: FurnitureItem, b: FurnitureItem) => number }[] = [
+const SORTS: { label: string; compare?: (a: Piece, b: Piece) => number }[] = [
   { label: "Featured" },
   { label: "Lowest price", compare: (a, b) => a.price - b.price },
   { label: "Highest price", compare: (a, b) => b.price - a.price },
 ];
 
 const PAGE = 20;
-const ITEMS = getAllFurnitureItems();
 
 const START = { kind: "", query: "", sort: 0, shown: PAGE };
 
@@ -26,13 +26,33 @@ const lastViews = new Map<string, typeof START>();
 const fieldClass =
   "h-12 w-full rounded-xl border border-gray-300 bg-white px-3.5 text-[14px] text-gray-900 transition-colors hover:border-gray-400 focus:border-[#F26522]";
 
-/** With `only`, stays on that kind of furniture, and the filter leads to the other kinds' pages. */
-export default function FurnitureCatalog({ only = "" }: { only?: string }) {
+/** Descriptions and tags to search in, by piece. Loaded with the first search, since most visits have none. */
+async function loadSearchText() {
+  const { getAllFurnitureItems } = await import("@/lib/data/virtualStagingData");
+  return new Map(getAllFurnitureItems().map((item) => [item.id, [item.description, ...item.tags].join(" ")]));
+}
+
+interface FurnitureCatalogProps {
+  /** Every piece, or with `only`, that kind's pieces. */
+  pieces: Piece[];
+  counts: Record<string, number>;
+  /** Stay on this kind of furniture. The filter then leads to the other kinds' pages. */
+  only?: string;
+}
+
+export default function FurnitureCatalog({ pieces, counts, only = "" }: FurnitureCatalogProps) {
   const sectionRef = useRef<HTMLElement>(null);
   const endRef = useRef<HTMLDivElement>(null);
   const [view, setView] = useState(() => lastViews.get(only) ?? START);
   const { query, sort, shown } = view;
   const kind = only || view.kind;
+  const search = useDebouncedValue(query);
+  const [searchText, setSearchText] = useState<Map<string, string>>();
+
+  const searching = search.trim() !== "";
+  useEffect(() => {
+    if (searching && !searchText) loadSearchText().then(setSearchText, () => {});
+  }, [searching, searchText]);
 
   useEffect(() => {
     lastViews.set(only, view);
@@ -40,14 +60,14 @@ export default function FurnitureCatalog({ only = "" }: { only?: string }) {
 
   const results = useMemo(() => {
     const page = FURNITURE_PAGES.find((option) => option.slug === kind);
-    const words = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const found = ITEMS.filter((item) => {
-      const text = [item.name, item.category, item.description, ...item.tags].join(" ").toLowerCase();
+    const words = search.toLowerCase().split(/\s+/).filter(Boolean);
+    const found = pieces.filter((item) => {
+      const text = [item.name, item.category, searchText?.get(item.id)].join(" ").toLowerCase();
       return (!page || isOnPage(item, page)) && words.every((word) => text.includes(word));
     });
     const { compare } = SORTS[sort];
     return compare ? found.sort(compare) : found;
-  }, [kind, query, sort]);
+  }, [pieces, kind, search, searchText, sort]);
 
   // Add the next pieces shortly before the visitor reaches the end of the list.
   const more = results.length > shown;
@@ -100,7 +120,7 @@ export default function FurnitureCatalog({ only = "" }: { only?: string }) {
       </div>
 
       <div className="mt-6 grid gap-x-10 lg:mt-10 lg:grid-cols-[13rem_minmax(0,1fr)]">
-        <FurnitureKinds active={kind} onSelect={only ? undefined : (slug) => change({ kind: slug })} />
+        <FurnitureKinds counts={counts} active={kind} onSelect={only ? undefined : (slug) => change({ kind: slug })} />
         <div className="min-w-0">
           <p aria-live="polite" className="sr-only">
             {results.length === 1 ? "1 piece" : `${results.length} pieces`}

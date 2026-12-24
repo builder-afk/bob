@@ -1,10 +1,11 @@
+import { memo } from "react";
 import Link from "next/link";
 import AddButton from "@/components/virtual-staging/AddButton";
 import FurniturePhoto from "@/components/virtual-staging/FurniturePhoto";
-import type { FurnitureItem } from "@/lib/data/virtualStagingData";
+import type { Piece } from "@/lib/data/virtualStagingData";
 
-/** One piece in a grid of furniture. */
-export default function FurnitureCard({ item }: { item: FurnitureItem }) {
+/** One piece in a grid of furniture. Only redrawn when the piece changes, so adding more leaves the rest alone. */
+export default memo(function FurnitureCard({ item }: { item: Piece }) {
   return (
     <li className="group relative flex flex-col">
       <FurniturePhoto
@@ -24,4 +25,4 @@ export default function FurnitureCard({ item }: { item: FurnitureItem }) {
       </div>
     </li>
   );
-}
+});

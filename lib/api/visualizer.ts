@@ -1,37 +1,52 @@
-import { z } from "zod";
 import type { RoomId } from "@/lib/data/roomVisualizerData";
 
 /** Browser client for the room visualizer API, through `app/api/visualizer`. */
 const BASE = "/api/visualizer";
 
-const segmentedRoom = z.object({
-  image_url: z.string(),
-  floor_mask_url: z.string(),
-  furniture_mask_url: z.string(),
-  furniture_coverage: z.number(),
-});
+export interface SegmentedRoom {
+  image_url: string;
+  floor_mask_url: string;
+  furniture_mask_url: string;
+  furniture_coverage: number;
+}
 
-const variation = z.object({
-  image_url: z.string(),
-  furniture_applied: z.boolean(),
-});
+export interface Variation {
+  image_url: string;
+  furniture_applied: boolean;
+}
 
-const failure = z.object({ code: z.string().optional(), detail: z.string() });
+/** The type each field must have. Checked by hand, to keep a 90 KB schema library out of the page. */
+type Shape<T> = { [K in keyof T]: T[K] extends string ? "string" : T[K] extends number ? "number" : "boolean" };
 
-export type SegmentedRoom = z.infer<typeof segmentedRoom>;
-export type Variation = z.infer<typeof variation>;
+const segmentedRoom: Shape<SegmentedRoom> = {
+  image_url: "string",
+  floor_mask_url: "string",
+  furniture_mask_url: "string",
+  furniture_coverage: "number",
+};
 
-async function post<T>(action: string, schema: z.ZodType<T>, init: RequestInit): Promise<T> {
+const variation: Shape<Variation> = { image_url: "string", furniture_applied: "boolean" };
+
+function matches<T>(body: unknown, shape: Shape<T>): body is T {
+  return (
+    typeof body === "object" &&
+    body !== null &&
+    Object.entries(shape).every(([key, type]) => typeof (body as Record<string, unknown>)[key] === type)
+  );
+}
+
+async function post<T>(action: string, shape: Shape<T>, init: RequestInit): Promise<T> {
   const response = await fetch(`${BASE}/${action}`, { ...init, method: "POST" });
   const body: unknown = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = failure.safeParse(body).data;
+    const error = matches<{ detail: string }>(body, { detail: "string" }) ? (body as { detail: string; code?: unknown }) : null;
     if (error?.code === "api_offline" || error?.code === "provider_not_configured") {
       throw new Error("Live generation isn't switched on right now. You can still explore the sample rooms.");
     }
     throw new Error(error?.detail ?? "Something went wrong. Please try again.");
   }
-  return schema.parse(body);
+  if (!matches(body, shape)) throw new Error("Something went wrong. Please try again.");
+  return body;
 }
 
 export function segmentRoom(photo: File, roomType: RoomId, signal: AbortSignal): Promise<SegmentedRoom> {

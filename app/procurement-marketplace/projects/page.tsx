@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useState, useMemo } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -22,7 +23,9 @@ interface BOQItem {
 
 export default function ProjectsPage() {
   const router = useRouter();
-  const { activeProject, addToCart } = useProcurementStore();
+  const { activeProject, addToCart } = useProcurementStore(
+    useShallow((s) => ({ activeProject: s.activeProject, addToCart: s.addToCart })),
+  );
 
   const [selectedStage, setSelectedStage] = useState<"all" | "structure" | "masonry" | "finishing">("structure");
   const [, setProcuredSuccess] = useState(false);

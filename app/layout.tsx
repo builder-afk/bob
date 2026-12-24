@@ -1,26 +1,68 @@
 import type { Metadata } from "next";
-import { Instrument_Serif, Inter, JetBrains_Mono } from "next/font/google";
+import localFont from "next/font/local";
 import "./globals.css";
 
-const instrumentSerif = Instrument_Serif({
-  variable: "--font-instrument",
+// The fonts are kept in the project, cut down to the characters the site uses.
+// Anything else (accented names, for example) comes from the larger Inter file, or the device.
+const interBasic = localFont({
+  src: "./fonts/inter-basic.woff2",
+  variable: "--font-inter-basic",
+  weight: "400 900",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+20-7E, U+A0, U+A9, U+B0, U+B2-B3, U+B7, U+D7, U+E9, U+2013-2014, U+2018-2019, U+201C-201D, U+2022, U+2026" }],
+});
+
+const interRupee = localFont({
+  src: "./fonts/inter-rupee.woff2",
+  variable: "--font-inter-rupee",
+  weight: "100 900",
+  display: "swap",
+  adjustFontFallback: false,
+  declarations: [{ prop: "unicode-range", value: "U+20B9" }],
+});
+
+const interLatin = localFont({
+  src: "./fonts/inter-latin.woff2",
+  variable: "--font-inter-latin",
+  weight: "100 900",
+  display: "swap",
+  preload: false,
+  declarations: [
+    {
+      prop: "unicode-range",
+      value:
+        "U+A1-A8, U+AA-AF, U+B1, U+B4-B6, U+B8-D6, U+D8-E8, U+EA-FF, U+131, U+152-153, U+2BB-2BC, U+2C6, U+2DA, U+2DC, U+300-323, U+2032-2033, U+2039-203A, U+2044, U+20AC, U+2122, U+2191, U+2193, U+2212",
+    },
+  ],
+});
+
+// Headings are italic. The upright version is only used in the dashboard and sign-in pages.
+const serifItalic = localFont({
+  src: "./fonts/instrument-serif-italic.woff2",
+  variable: "--font-serif-italic",
   weight: "400",
-  subsets: ["latin"],
+  style: "italic",
   display: "swap",
-  style: ["normal", "italic"],
+  adjustFontFallback: "Times New Roman",
 });
 
-const inter = Inter({
-  variable: "--font-inter",
-  subsets: ["latin"],
+const serifUpright = localFont({
+  src: "./fonts/instrument-serif.woff2",
+  variable: "--font-serif-upright",
+  weight: "400",
   display: "swap",
+  preload: false,
+  adjustFontFallback: "Times New Roman",
 });
 
-const jetbrainsMono = JetBrains_Mono({
+const jetbrainsMono = localFont({
+  src: "./fonts/jetbrains-mono.woff2",
   variable: "--font-jetbrains",
-  subsets: ["latin"],
+  weight: "400",
   display: "swap",
-  weight: ["400"],
+  // Only small labels use it, and not on every page.
+  preload: false,
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || "https://builderscentral.ai";
@@ -82,7 +124,8 @@ export const metadata: Metadata = {
 };
 
 
-import Footer from "@/components/ui/Footer";
+import Footer from "@/components/landing/Footer";
+import FooterSlot from "@/components/ui/FooterSlot";
 import AppProviders from "@/components/ui/AppProviders";
 import { OrganizationJsonLd, WebsiteJsonLd, FAQJsonLd } from "@/components/seo/JsonLd";
 import { LANDING_FAQS } from "@/lib/data/faqData";
@@ -95,7 +138,9 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${instrumentSerif.variable} ${inter.variable} ${jetbrainsMono.variable}`}
+      // The cookie notice marks this element before React starts.
+      suppressHydrationWarning
+      className={[interBasic, interRupee, interLatin, serifItalic, serifUpright, jetbrainsMono].map((font) => font.variable).join(" ")}
     >
       <head>
         <OrganizationJsonLd />
@@ -110,7 +155,9 @@ export default function RootLayout({
 
         <AppProviders>
           {children}
-          <Footer />
+          <FooterSlot>
+            <Footer />
+          </FooterSlot>
         </AppProviders>
       </body>
     </html>

@@ -1,8 +1,9 @@
 "use client";
 
 import { useState, use } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import Navbar from "@/components/landing/Navbar";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
 import { getNicheBySlug, NICHE_PAGES } from "@/lib/data/nichePageData";
@@ -80,10 +81,10 @@ export default function NicheCategoryPage({ params }: { params: Promise<{ slug: 
           <div className="text-center space-y-4 p-8">
             <h1 className="text-4xl font-heading italic text-[#50372b]">Category Not Found</h1>
             <p className="text-[#50372b]/60 text-lg">The niche category you&apos;re looking for doesn&apos;t exist.</p>
-            <Link href="/" className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F26522] text-white font-semibold text-sm">
+            <HomeLink className="inline-flex items-center gap-2 px-6 py-3 rounded-full bg-[#F26522] text-white font-semibold text-sm">
               <ArrowLeft className="w-4 h-4" />
               Back to Home
-            </Link>
+            </HomeLink>
           </div>
         </div>
       </div>

@@ -1,11 +1,15 @@
 import { Metadata } from "next";
-import { getNicheBySlug } from "@/lib/data/nichePageData";
+import { getNicheBySlug, NICHE_PAGES } from "@/lib/data/nichePageData";
 import { BreadcrumbJsonLd } from "@/components/seo/JsonLd";
 
 interface Props {
   children: React.ReactNode;
   params: Promise<{ slug: string }>;
 }
+
+/** Built ahead of time, one page per niche. */
+export const generateStaticParams = () => Object.keys(NICHE_PAGES).map((slug) => ({ slug }));
+export const dynamicParams = false; // Any other address is a 404
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;

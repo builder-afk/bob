@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence } from "@/lib/motion";
 import { WHATSAPP } from "@/lib/constants";
 import InquiryError from "@/components/ui/InquiryError";
 import { submitInquiry } from "@/lib/api/inquiry";

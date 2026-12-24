@@ -3,6 +3,7 @@
 import { use } from "react";
 import Image from "next/image";
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import { ArrowLeft, MapPin, CheckCircle2, ShieldCheck, Maximize, Compass, Building2, Sofa, KeyRound, Info, CalendarDays, Wallet, Building, UserCircle } from "lucide-react";
 import Navbar from "@/components/landing/Navbar";
 import Breadcrumbs from "@/components/seo/Breadcrumbs";
@@ -16,7 +17,7 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
     return (
       <div className="bg-[#faf5f0] min-h-screen flex flex-col items-center justify-center">
         <h1 className="text-3xl text-[#50372b] font-bold">Property not found</h1>
-        <Link href="/" className="mt-4 text-[#F26522] underline">Return Home</Link>
+        <HomeLink className="mt-4 text-[#F26522] underline">Return Home</HomeLink>
       </div>
     );
   }
@@ -95,6 +96,7 @@ export default function PropertyPage({ params }: { params: Promise<{ id: string 
               alt={`${property.title} - Main Gallery View in ${property.location}`} 
               fill 
               priority
+              fetchPriority="high"
               sizes="(max-width: 768px) 100vw, 75vw"
               className="object-cover hover:scale-105 transition-transform duration-700 cursor-pointer"
             />

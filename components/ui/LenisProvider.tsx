@@ -1,39 +1,42 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect } from "react";
 import { usePathname } from "next/navigation";
-import Lenis from "lenis";
+import { onIdle } from "@/lib/hooks/onIdle";
 
+/** Smooth wheel scrolling. It loads after the page, and only where there is a wheel to smooth. */
 export function LenisProvider({ children }: { children: React.ReactNode }) {
-  const lenisRef = useRef<Lenis | null>(null);
   const pathname = usePathname();
-
-  const isAppRoute =
-    pathname?.startsWith("/dashboard") ||
-    pathname?.startsWith("/viewer");
+  const isAppRoute = pathname?.startsWith("/dashboard") || pathname?.startsWith("/viewer");
 
   useEffect(() => {
-    if (isAppRoute) {
-      return;
-    }
+    if (isAppRoute) return;
+    if (!window.matchMedia("(pointer: fine) and (prefers-reduced-motion: no-preference)").matches) return;
 
-    const lenis = new Lenis({
-      duration: 1.2,
-      easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
-      smoothWheel: true,
+    let stopped = false;
+    let stop = () => {};
+    const cancelIdle = onIdle(async () => {
+      const { default: Lenis } = await import("lenis");
+      if (stopped) return;
+      const lenis = new Lenis({
+        duration: 1.2,
+        easing: (t: number) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+      });
+      let frame = requestAnimationFrame(function raf(time) {
+        lenis.raf(time);
+        frame = requestAnimationFrame(raf);
+      });
+      stop = () => {
+        cancelAnimationFrame(frame);
+        lenis.destroy();
+      };
     });
 
-    lenisRef.current = lenis;
-
-    function raf(time: number) {
-      lenis.raf(time);
-      requestAnimationFrame(raf);
-    }
-
-    requestAnimationFrame(raf);
-
     return () => {
-      lenis.destroy();
+      stopped = true;
+      cancelIdle();
+      stop();
     };
   }, [isAppRoute]);
 

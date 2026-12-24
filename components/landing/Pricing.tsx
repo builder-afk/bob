@@ -1,6 +1,7 @@
 "use client";
 
-import { motion, useInView } from "framer-motion";
+import { motion } from "@/lib/motion";
+import { useInView } from "@/lib/hooks/useInView";
 import { useRef, useState } from "react";
 import Link from "next/link";
 import {
@@ -481,8 +482,8 @@ export default function Pricing() {
                   delay: index * 0.1,
                   ease: [0.16, 1, 0.3, 1],
                 }}
-                onHoverStart={() => setHoveredPlan(plan.name)}
-                onHoverEnd={() => setHoveredPlan(null)}
+                onMouseEnter={() => setHoveredPlan(plan.name)}
+                onMouseLeave={() => setHoveredPlan(null)}
                 className={`relative rounded-3xl p-8 sm:p-10 flex flex-col transition-all duration-300 ${
                   isFeatured
                     ? "bg-[#2c1b12] border-2 shadow-[0_0_40px_rgba(242,101,34,0.18)]"

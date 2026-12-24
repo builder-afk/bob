@@ -141,22 +141,11 @@ export default function FullSiteSearchModal({
     }
   }, [isOpen]);
 
-  // Global Cmd+K / Ctrl+K listener
+  // AppProviders opens it, and closes it on Cmd/Ctrl+K.
   useEffect(() => {
+    if (!isOpen) return;
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === "k") {
-        e.preventDefault();
-        if (isOpen) {
-          onClose();
-        } else {
-          // Open handled by parent or dispatch
-          const event = new CustomEvent("open-search-modal");
-          window.dispatchEvent(event);
-        }
-      }
-      if (e.key === "Escape" && isOpen) {
-        onClose();
-      }
+      if (e.key === "Escape") onClose();
     };
 
     window.addEventListener("keydown", handleKeyDown);

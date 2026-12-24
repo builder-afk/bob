@@ -4,7 +4,7 @@
 // the project stages where that group comes in, and what it gets.
 
 import { useState } from "react";
-import Image from "next/image";
+import NearImage from "@/components/ui/NearImage";
 import Link from "next/link";
 import { ArrowRight, Plus, Target } from "lucide-react";
 
@@ -155,11 +155,10 @@ export default function TargetAudience() {
       <div className="min-w-0">
         <div className="relative aspect-[3/2] overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-[0_30px_60px_-35px_rgba(60,40,20,0.45)] sm:rounded-3xl">
           {AUDIENCES.map((audience) => (
-            <Image
+            <NearImage
               key={audience.id}
               src={audience.sheet}
               alt={audience === picked ? audience.sheetAlt : ""}
-              fill
               sizes="(min-width: 1024px) 800px, 100vw"
               className={`object-cover transition-opacity duration-500 ${audience === picked ? "opacity-100" : "opacity-0"}`}
             />

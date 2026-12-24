@@ -11,6 +11,10 @@ import { useBuilderStore, type Builder } from "@/store/useBuilderStore";
 
 type Props = { params: Promise<{ id: string }> };
 
+/** Built ahead of time, one page per professional. */
+export const generateStaticParams = () => useBuilderStore.getState().builders.map(({ id }) => ({ id }));
+export const dynamicParams = false; // Any other address is a 404
+
 const findBuilder = async (params: Props["params"]) => useBuilderStore.getState().getBuilderById((await params).id);
 const city = (builder: Builder) => builder.location.replace(", India", "");
 
@@ -81,7 +85,7 @@ export default async function BuilderProfilePage({ params }: Props) {
             </div>
           </div>
           <div className="relative aspect-[3/2] overflow-hidden rounded-2xl bg-gray-200">
-            <Image src={builder.coverImage} alt="" fill priority sizes="(min-width: 1024px) 680px, 94vw" className="object-cover" />
+            <Image src={builder.coverImage} alt="" fill priority fetchPriority="high" sizes="(min-width: 1024px) 680px, 94vw" className="object-cover" />
           </div>
         </div>
 

@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useMemo } from "react";
 import Link from "next/link";
 import {
@@ -17,17 +18,9 @@ import { cartTotals } from "@/lib/procurement/cart";
 import type { ProcurementMode, CartItem } from "@/lib/procurement/types";
 
 export default function CartPage() {
-  const {
-    cart,
-    addToCart,
-    removeFromCart,
-    updateQuantity,
-    clearCart,
-    procurementMode,
-    setProcurementMode,
-    activeProject,
-    deliveryLocation,
-  } = useProcurementStore();
+  const { cart, addToCart, removeFromCart, updateQuantity, clearCart, procurementMode, setProcurementMode, activeProject, deliveryLocation } = useProcurementStore(
+    useShallow((s) => ({ cart: s.cart, addToCart: s.addToCart, removeFromCart: s.removeFromCart, updateQuantity: s.updateQuantity, clearCart: s.clearCart, procurementMode: s.procurementMode, setProcurementMode: s.setProcurementMode, activeProject: s.activeProject, deliveryLocation: s.deliveryLocation })),
+  );
 
   // If cart is empty, provide quick starter items for testing
   const populateDemoCart = () => {

@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useState } from "react";
 import Link from "next/link";
 import RequestForm, { ContactFields, Field, legendClass } from "@/components/ui/RequestForm";
@@ -8,7 +9,9 @@ import { formatRupees } from "@/lib/procurement/data";
 import { useProcurementStore } from "@/store/useProcurementStore";
 
 export default function OrderRequestPage() {
-  const { cart, clearCart, procurementMode } = useProcurementStore();
+  const { cart, clearCart, procurementMode } = useProcurementStore(
+    useShallow((s) => ({ cart: s.cart, clearCart: s.clearCart, procurementMode: s.procurementMode })),
+  );
   const [sent, setSent] = useState(false);
   const totals = cartTotals(cart, procurementMode);
   const costs = [

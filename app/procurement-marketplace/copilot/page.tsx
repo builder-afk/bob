@@ -1,5 +1,6 @@
 "use client";
 
+import { useShallow } from "zustand/react/shallow";
 import { useState } from "react";
 import Link from "next/link";
 import {
@@ -61,7 +62,9 @@ const DEFAULT_MESSAGES: ChatMessage[] = [
 ];
 
 export default function CopilotPage() {
-  const { activeProject, deliveryLocation, addToCart } = useProcurementStore();
+  const { activeProject, deliveryLocation, addToCart } = useProcurementStore(
+    useShallow((s) => ({ activeProject: s.activeProject, deliveryLocation: s.deliveryLocation, addToCart: s.addToCart })),
+  );
   const [messages, setMessages] = useState<ChatMessage[]>(DEFAULT_MESSAGES);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);

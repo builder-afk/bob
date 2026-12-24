@@ -1,11 +1,11 @@
 "use client";
 
 import { Check, Plus } from "lucide-react";
-import type { FurnitureItem } from "@/lib/data/virtualStagingData";
+import type { Piece } from "@/lib/data/virtualStagingData";
 import { useStagingCartStore } from "@/store/useStagingCartStore";
 
 /** Adds one piece in its usual finish. `iconOnly` leaves out the word on every screen, not just phones. */
-export default function AddButton({ item, iconOnly }: { item: FurnitureItem; iconOnly?: boolean }) {
+export default function AddButton({ item, iconOnly }: { item: Piece; iconOnly?: boolean }) {
   const add = useStagingCartStore((s) => s.add);
   const added = useStagingCartStore((s) => s.items.some((line) => line.furniture.id === item.id));
 

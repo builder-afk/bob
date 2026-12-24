@@ -2,9 +2,11 @@
 
 import React, { useState } from "react"
 import { useCompletion } from "@ai-sdk/react"
-import ReactMarkdown from "react-markdown"
-import remarkGfm from "remark-gfm"
+import dynamic from "next/dynamic"
 import { Sparkles, Loader2, Save, Users, Server, Box, LayoutTemplate } from "lucide-react"
+
+// Loads when there is a plan to show.
+const Markdown = dynamic(() => import("@/components/ui/Markdown"))
 
 export default function ArchitectureBuilderPage() {
   const [productInfo, setProductInfo] = useState("")
@@ -145,9 +147,7 @@ export default function ArchitectureBuilderPage() {
 
               {completion ? (
                 <div className="prose prose-invert prose-emerald max-w-none">
-                  <ReactMarkdown remarkPlugins={[remarkGfm]}>
-                    {completion}
-                  </ReactMarkdown>
+                  <Markdown text={completion} />
                 </div>
               ) : !isGenerating && (
                 <div className="h-full flex flex-col items-center justify-center text-neutral-500 opacity-60">

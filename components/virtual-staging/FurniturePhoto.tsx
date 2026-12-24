@@ -1,8 +1,8 @@
 import Image from "next/image";
-import type { FurnitureItem } from "@/lib/data/virtualStagingData";
+import type { Piece } from "@/lib/data/virtualStagingData";
 
 interface FurniturePhotoProps {
-  item: FurnitureItem;
+  item: Piece;
   sizes: string;
   /** Leave out where the name is written beside the photo. */
   alt?: string;
@@ -15,7 +15,7 @@ export default function FurniturePhoto({ item, sizes, alt = "", priority, classN
   const inRoom = item.image.includes("/cook/");
   return (
     <span className={`relative block aspect-square overflow-hidden bg-white ${className}`}>
-      <Image src={item.image} alt={alt} fill priority={priority} sizes={sizes} className={inRoom ? "object-cover" : "object-contain p-[8%]"} />
+      <Image src={item.image} alt={alt} fill priority={priority} fetchPriority={priority ? "high" : undefined} sizes={sizes} className={inRoom ? "object-cover" : "object-contain p-[8%]"} />
     </span>
   );
 }

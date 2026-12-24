@@ -152,11 +152,14 @@ export async function logout(): Promise<void> {
   }
 }
 
-export async function getCurrentUser(): Promise<AuthUser> {
+/** Null when nobody is signed in. */
+export async function getCurrentUser(): Promise<AuthUser | null> {
   cleanupLegacyStorage();
 
   const response = await fetch(`${API_URL}/auth/me`, {
     method: "GET",
+    // Pages show themselves without waiting for this, so it lets their pictures and fonts go first.
+    priority: "low",
     credentials: "same-origin",
   });
 

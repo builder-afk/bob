@@ -1,8 +1,9 @@
 "use client";
 
 import React, { useState, useMemo } from "react";
-import { motion } from "framer-motion";
+import { motion } from "@/lib/motion";
 import Link from "next/link";
+import HomeLink from "@/components/ui/HomeLink";
 import Navbar from "@/components/landing/Navbar";
 import { CONTACT, WHATSAPP } from "@/lib/constants";
 import InquiryError from "@/components/ui/InquiryError";
@@ -423,9 +424,9 @@ export default function ScopeRequestPage() {
         <div className="max-w-[1440px] mx-auto px-5 sm:px-8 lg:px-12">
           {/* Breadcrumb */}
           <div className="flex items-center gap-2 text-xs font-mono uppercase tracking-wider text-[#50372b]/50 mb-4">
-            <Link href="/" className="hover:text-[#F26522] transition-colors">
+            <HomeLink className="hover:text-[#F26522] transition-colors">
               Builder&apos;s Central
-            </Link>
+            </HomeLink>
             <span>/</span>
             <Link href="/services" className="hover:text-[#F26522] transition-colors">
               Services

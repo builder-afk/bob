@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { motion } from "framer-motion";
+import { useDebouncedValue } from "@/lib/hooks/useDebouncedValue";
+import { motion } from "@/lib/motion";
 import {
   Users,
   UserPlus,
@@ -99,12 +100,13 @@ const roleBadgeColors: Record<string, string> = {
 
 export default function TeamPage() {
   const [search, setSearch] = useState("");
+  const settledSearch = useDebouncedValue(search);
   const [showInvite, setShowInvite] = useState(false);
 
   const filtered = teamMembers.filter(
     (m) =>
-      m.name.toLowerCase().includes(search.toLowerCase()) ||
-      m.email.toLowerCase().includes(search.toLowerCase())
+      m.name.toLowerCase().includes(settledSearch.toLowerCase()) ||
+      m.email.toLowerCase().includes(settledSearch.toLowerCase())
   );
 
   return (

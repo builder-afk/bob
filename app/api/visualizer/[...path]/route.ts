@@ -33,7 +33,11 @@ const notFound = () => NextResponse.json({ code: "not_found", detail: "Not found
 export async function GET(request: NextRequest, { params }: RouteContext<"/api/visualizer/[...path]">) {
   const [folder, name, ...rest] = (await params).path;
   if (folder !== "files" || rest.length > 0 || !FILE_NAME.test(name ?? "")) return notFound();
-  return forward(`${API_URL}/files/${name}`, { signal: request.signal });
+  const response = await forward(`${API_URL}/files/${name}`, { signal: request.signal });
+  // The name is a hash of the contents, so the picture never changes. It can show someone's home,
+  // so only their own browser may keep it, not a shared cache.
+  if (response.ok) response.headers.set("Cache-Control", "private, max-age=31536000, immutable");
+  return response;
 }
 
 export async function POST(request: NextRequest, { params }: RouteContext<"/api/visualizer/[...path]">) {

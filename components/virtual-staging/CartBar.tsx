@@ -3,10 +3,8 @@
 // Appears at the foot of the furniture pages once something is in the cart, and opens it.
 
 import { useState } from "react";
-import dynamic from "next/dynamic";
+import FurnitureCart from "@/components/virtual-staging/LazyFurnitureCart";
 import { cartCount, useStagingCart } from "@/store/useStagingCartStore";
-
-const FurnitureCart = dynamic(() => import("@/components/virtual-staging/FurnitureCart"), { ssr: false });
 
 export default function CartBar() {
   const cart = useStagingCart();

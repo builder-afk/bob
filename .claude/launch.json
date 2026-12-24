@@ -9,6 +9,19 @@
         "dev"
       ],
       "port": 3000
+    },
+    {
+      "name": "perf-check",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "JWT_SECRET_KEY=local-test-only-not-a-real-secret-000",
+        "npx",
+        "next",
+        "start",
+        "-p",
+        "3100"
+      ],
+      "port": 3100
     }
   ]
 }
