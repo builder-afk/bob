@@ -29,8 +29,8 @@ export async function POST(req: Request) {
         code,
         redirect_uri || `${new URL(req.url).origin}/auth/login`
       );
-    } else if (demo) {
-      // Safe development/testing mode when developer clicks test Google sign-in
+    } else if (demo && process.env.NODE_ENV !== "production") {
+      // For testing on your own computer only. It trusts whatever email it is given.
       const email = (demoEmail || "google.architect@houseverse.ai").toLowerCase();
       googleProfile = {
         sub: `google_mock_${Date.now()}`,
@@ -40,7 +40,7 @@ export async function POST(req: Request) {
       };
     }
 
-    if (!googleProfile || !googleProfile.email) {
+    if (!googleProfile?.email || !googleProfile.email_verified) {
       return NextResponse.json(
         { detail: "Invalid or expired Google OAuth credential" },
         { status: 400 }

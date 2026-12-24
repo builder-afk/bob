@@ -45,10 +45,11 @@ export async function verifyGoogleCredential(
 
     const data = await response.json();
 
-    // Verify audience if configured
+    // The token must have been made for this site. Without a client ID to compare with, a live site
+    // has to refuse it: any other website's Google token would do otherwise.
     const clientId =
       process.env.NEXT_PUBLIC_GOOGLE_CLIENT_ID || process.env.GOOGLE_CLIENT_ID;
-    if (clientId && data.aud && data.aud !== clientId) {
+    if (!clientId || data.aud !== clientId) {
       console.warn("[Google Auth] Token aud mismatch:", data.aud, "expected:", clientId);
       // In development, log warning but accept if within test scope
       if (process.env.NODE_ENV === "production") {

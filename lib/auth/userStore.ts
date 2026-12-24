@@ -17,7 +17,7 @@ const globalForAuth = globalThis as unknown as {
   fallbackUsers: UserRecord[] | undefined;
 };
 
-// Seed fallback users with common demo accounts
+// Sample accounts for development. A live site must not have them: they include admins without a password.
 const INITIAL_USERS: UserRecord[] = [
   {
     id: 1,
@@ -65,7 +65,8 @@ const INITIAL_USERS: UserRecord[] = [
   },
 ];
 
-export const fallbackUsers: UserRecord[] = globalForAuth.fallbackUsers ?? [...INITIAL_USERS];
+export const fallbackUsers: UserRecord[] =
+  globalForAuth.fallbackUsers ?? (process.env.NODE_ENV === "production" ? [] : [...INITIAL_USERS]);
 if (process.env.NODE_ENV !== "production") {
   globalForAuth.fallbackUsers = fallbackUsers;
 }

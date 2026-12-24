@@ -146,6 +146,9 @@ export default function GoogleAuthButton({
     }
   };
 
+  // Without a client ID there is only the test sign-in, which a live site refuses.
+  if (!clientId && process.env.NODE_ENV === "production") return null;
+
   return (
     <>
       <div className={`relative ${className}`}>

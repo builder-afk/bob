@@ -13,6 +13,9 @@ export const SigninSchema = z.object({
     .max(72, { message: "Password cannot exceed 72 characters" }),
 });
 
+/** The roles the sign-up form offers. "Admin" is never one: it would let anyone make themselves an admin. */
+const SIGNUP_ROLES = ["architect", "builder", "designer", "engineer", "homeowner"] as const;
+
 export const SignupSchema = z.object({
   email: z
     .string()
@@ -37,9 +40,7 @@ export const SignupSchema = z.object({
     .optional()
     .nullable(),
   role: z
-    .string()
-    .trim()
-    .max(50, { message: "Role cannot exceed 50 characters" })
+    .enum(SIGNUP_ROLES, { message: "Choose a role from the list" })
     .optional()
     .nullable(),
 });
