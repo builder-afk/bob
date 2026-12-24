@@ -1,0 +1,35 @@
+# Next.js build output
+.next/
+out/
+
+# Dependencies
+node_modules/
+
+# Production & Local Environment Files (Strictly Ignored)
+.env
+.env*.local
+.env.development
+.env.test
+.env.production
+.env.staging
+
+# Secrets & Private Keys
+*.pem
+*.key
+*.cert
+*.pfx
+
+# Vercel & IDE
+.vercel/
+.DS_Store
+.idea/
+.vscode/
+
+# TypeScript incremental build cache
+*.tsbuildinfo
+
+# Room visualizer API (Python)
+visualizer-api/.venv/
+visualizer-api/storage/
+__pycache__/
+.pytest_cache/

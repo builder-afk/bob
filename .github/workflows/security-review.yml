@@ -1,0 +1,46 @@
+name: "Claude Code Security Review"
+
+on:
+  pull_request:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  claude-security-audit:
+    name: "Automated Security Audit"
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+      security-events: write
+
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Setup Node.js Environment
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: "npm"
+
+      - name: Install Project Dependencies
+        run: npm ci
+
+      - name: Run Vulnerability Scan
+        run: npm audit --audit-level=high
+
+      - name: Anthropic Claude Code Security Review
+        uses: anthropics/claude-code-security-review@v1
+        with:
+          anthropic_api_key: ${{ secrets.ANTHROPIC_API_KEY }}
+          github_token: ${{ secrets.GITHUB_TOKEN }}
+          severity_threshold: "medium"
+          focus_areas: |
+            - Authentication & Token Storage (httpOnly vs localStorage)
+            - Role-Based Access Control (RBAC) & Server Guards
+            - Webhook HMAC Signature Validation
+            - SQL Injection & Parameter Tampering
+            - Secret exposure in client bundles
